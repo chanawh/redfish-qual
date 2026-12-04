@@ -1,0 +1,17 @@
+# Expected hardware profile: 8-GPU server class used in the demo fixtures.
+name: gpu-server-8x
+expected:
+  power_state: "On"
+  cpu: {count: 2, model_contains: "Xeon"}
+  memory: {dimm_count: 32, total_gib: 2048}
+  storage: {drive_count: 4, min_total_gib: 3000}
+  nic: {count: 2, link_up_min: 1}
+  psu: {count: 4, redundancy: true}
+  fans: {min_count: 8}
+  power: {min_watts: 400, max_watts: 3000}
+thresholds:
+  temp_margin_c: 5
+  sel_lookback_days: 7
+  sel_repeat_limit: 3
+  sel_ignore_message_ids: []
+  bmc_clock_tolerance_s: 300

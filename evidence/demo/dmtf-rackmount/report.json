@@ -1,0 +1,389 @@
+{
+  "target": "http://127.0.0.1:8322",
+  "profile_name": "dmtf-public-rackmount1",
+  "mode": "onboarding",
+  "tool_version": "1.0.0",
+  "generated_at": "2026-12-04T23:30:01Z",
+  "verdict": "WARN",
+  "exit_code": 1,
+  "counts": {
+    "PASS": 11,
+    "WARN": 3,
+    "FAIL": 0,
+    "SKIP": 2
+  },
+  "checks": [
+    {
+      "check_id": "CONN-01",
+      "name": "Service root reachable",
+      "status": "PASS",
+      "evidence": "HTTP 200 from /redfish/v1/, RedfishVersion 1.15.0",
+      "remediation": "",
+      "uri": "/redfish/v1/"
+    },
+    {
+      "check_id": "AUTH-01",
+      "name": "Authentication",
+      "status": "WARN",
+      "evidence": "Authenticated session established; plain HTTP (credentials and data unencrypted); no credentials supplied; service answered anonymously",
+      "remediation": "Use HTTPS and rotate default BMC credentials before onboarding.",
+      "uri": "/redfish/v1/"
+    },
+    {
+      "check_id": "SYS-01",
+      "name": "System health",
+      "status": "PASS",
+      "evidence": "Health=OK, State=Enabled",
+      "remediation": "",
+      "uri": "/redfish/v1/Systems/437XR1138R2"
+    },
+    {
+      "check_id": "SYS-02",
+      "name": "Power state",
+      "status": "PASS",
+      "evidence": "PowerState=On (expected On)",
+      "remediation": "",
+      "uri": "/redfish/v1/Systems/437XR1138R2"
+    },
+    {
+      "check_id": "INV-01",
+      "name": "CPU inventory",
+      "status": "PASS",
+      "evidence": "1 populated CPU(s): Multi-Core Intel(R) Xeon(R) processor 7xxx Series; 1 absent socket(s) ignored; accelerators present: FPGA1",
+      "remediation": "",
+      "uri": "/redfish/v1/Systems/437XR1138R2/Processors/CPU1"
+    },
+    {
+      "check_id": "INV-02",
+      "name": "Memory inventory",
+      "status": "PASS",
+      "evidence": "3 populated DIMMs, 96 GiB total; 1 empty slot(s) ignored",
+      "remediation": "",
+      "uri": "/redfish/v1/Systems/437XR1138R2/Memory/DIMM1"
+    },
+    {
+      "check_id": "INV-03",
+      "name": "Storage inventory",
+      "status": "SKIP",
+      "evidence": "Skipped: no Drive resources collected",
+      "remediation": "Confirm the BMC exposes this resource; re-run after enabling it.",
+      "uri": ""
+    },
+    {
+      "check_id": "INV-04",
+      "name": "NIC inventory",
+      "status": "PASS",
+      "evidence": "4 interfaces, 3 LinkUp: 12446A3B0411=LinkUp, 12446A3B8890=LinkUp, VLAN1=LinkUp, ToManager=?",
+      "remediation": "",
+      "uri": "/redfish/v1/Systems/437XR1138R2/EthernetInterfaces/12446A3B0411"
+    },
+    {
+      "check_id": "FW-01",
+      "name": "Firmware vs baseline",
+      "status": "PASS",
+      "evidence": "bios P79 v1.45 >= P79 v1.40; bmc 1.45.455b66-rev4 >= 1.40",
+      "remediation": "",
+      "uri": "/redfish/v1/UpdateService/FirmwareInventory/BMC"
+    },
+    {
+      "check_id": "THM-01",
+      "name": "Temperatures",
+      "status": "PASS",
+      "evidence": "1 sensors (subsystem schema); hottest Battery #1 Temperature 33C (critical 60C)",
+      "remediation": "",
+      "uri": "/redfish/v1/Chassis/1U/Sensors/Battery1Temp"
+    },
+    {
+      "check_id": "THM-02",
+      "name": "Fans",
+      "status": "PASS",
+      "evidence": "4 fans, speeds 1490-2400 RPM, 45-45 percent",
+      "remediation": "",
+      "uri": "/redfish/v1/Chassis/1U/ThermalSubsystem/Fans/Bay1"
+    },
+    {
+      "check_id": "PWR-01",
+      "name": "PSUs",
+      "status": "WARN",
+      "evidence": "1 populated PSUs (0 OK), redundancy=True; 1 empty bay(s) ignored | Power Supply Bay 1 Warning",
+      "remediation": "Confirm redundancy state in the vendor tool.",
+      "uri": "/redfish/v1/Chassis/1U/PowerSubsystem/PowerSupplies/Bay1"
+    },
+    {
+      "check_id": "PWR-02",
+      "name": "Power draw",
+      "status": "SKIP",
+      "evidence": "Skipped: no power consumption reported",
+      "remediation": "Confirm the BMC exposes this resource; re-run after enabling it.",
+      "uri": ""
+    },
+    {
+      "check_id": "SEL-01",
+      "name": "Event log severity",
+      "status": "PASS",
+      "evidence": "No Critical entries last 7 days (0 entries in window)",
+      "remediation": "",
+      "uri": ""
+    },
+    {
+      "check_id": "SEL-02",
+      "name": "Repeated events",
+      "status": "PASS",
+      "evidence": "No MessageId repeats more than 3x last 7 days",
+      "remediation": "",
+      "uri": ""
+    },
+    {
+      "check_id": "BMC-01",
+      "name": "BMC health",
+      "status": "WARN",
+      "evidence": "Manager health=OK, firmware=1.45.455b66-rev4, clock skew 370187127s (tolerance 300s) | clock skew 370187127s exceeds tolerance",
+      "remediation": "Sync the BMC clock (NTP): skewed BMC time breaks SEL correlation during vendor investigations.",
+      "uri": "/redfish/v1/Managers/BMC"
+    }
+  ],
+  "snapshot": {
+    "redfish_version": "1.15.0",
+    "service_root_uri": "/redfish/v1/",
+    "missing": [
+      "Storage link on System"
+    ],
+    "system": {
+      "uri": "/redfish/v1/Systems/437XR1138R2",
+      "health": "OK",
+      "state": "Enabled",
+      "power_state": "On",
+      "manufacturer": "Contoso",
+      "model": "3500",
+      "serial": "437XR1138R2",
+      "processor_summary": {
+        "CoreCount": 8,
+        "Count": 2,
+        "LogicalProcessorCount": 16,
+        "Model": "Multi-Core Intel(R) Xeon(R) processor 7xxx Series",
+        "Status": {
+          "Health": "OK",
+          "HealthRollup": "OK",
+          "State": "Enabled"
+        }
+      },
+      "memory_summary": {
+        "MemoryMirroring": "None",
+        "Status": {
+          "Health": "OK",
+          "HealthRollup": "OK",
+          "State": "Enabled"
+        },
+        "TotalSystemMemoryGiB": 96,
+        "TotalSystemPersistentMemoryGiB": 0
+      }
+    },
+    "processors": [
+      {
+        "id": "CPU1",
+        "model": "Multi-Core Intel(R) Xeon(R) processor 7xxx Series",
+        "processor_type": "CPU",
+        "health": "OK",
+        "state": "Enabled",
+        "uri": "/redfish/v1/Systems/437XR1138R2/Processors/CPU1"
+      },
+      {
+        "id": "CPU2",
+        "model": "",
+        "processor_type": "CPU",
+        "health": "",
+        "state": "Absent",
+        "uri": "/redfish/v1/Systems/437XR1138R2/Processors/CPU2"
+      },
+      {
+        "id": "FPGA1",
+        "model": "Stratix 10",
+        "processor_type": "FPGA",
+        "health": "OK",
+        "state": "Enabled",
+        "uri": "/redfish/v1/Systems/437XR1138R2/Processors/FPGA1"
+      }
+    ],
+    "memory": [
+      {
+        "id": "DIMM1",
+        "capacity_mib": 32768,
+        "health": "OK",
+        "state": "Enabled",
+        "uri": "/redfish/v1/Systems/437XR1138R2/Memory/DIMM1"
+      },
+      {
+        "id": "DIMM2",
+        "capacity_mib": 32768,
+        "health": "OK",
+        "state": "Enabled",
+        "uri": "/redfish/v1/Systems/437XR1138R2/Memory/DIMM2"
+      },
+      {
+        "id": "DIMM3",
+        "capacity_mib": 32768,
+        "health": "OK",
+        "state": "Enabled",
+        "uri": "/redfish/v1/Systems/437XR1138R2/Memory/DIMM3"
+      },
+      {
+        "id": "DIMM4",
+        "capacity_mib": 0,
+        "health": "",
+        "state": "Absent",
+        "uri": "/redfish/v1/Systems/437XR1138R2/Memory/DIMM4"
+      }
+    ],
+    "drives": [],
+    "nics": [
+      {
+        "id": "12446A3B0411",
+        "link_status": "LinkUp",
+        "mac": "12:44:6A:3B:04:11",
+        "health": "OK",
+        "state": "Enabled",
+        "uri": "/redfish/v1/Systems/437XR1138R2/EthernetInterfaces/12446A3B0411"
+      },
+      {
+        "id": "12446A3B8890",
+        "link_status": "LinkUp",
+        "mac": "AA:BB:CC:DD:EE:00",
+        "health": "OK",
+        "state": "Enabled",
+        "uri": "/redfish/v1/Systems/437XR1138R2/EthernetInterfaces/12446A3B8890"
+      },
+      {
+        "id": "VLAN1",
+        "link_status": "LinkUp",
+        "mac": "12:44:6A:3B:04:11",
+        "health": "OK",
+        "state": "Enabled",
+        "uri": "/redfish/v1/Systems/437XR1138R2/EthernetInterfaces/VLAN1"
+      },
+      {
+        "id": "ToManager",
+        "link_status": "",
+        "mac": "AA:BB:CC:DD:EE:FE",
+        "health": "OK",
+        "state": "Enabled",
+        "uri": "/redfish/v1/Systems/437XR1138R2/EthernetInterfaces/ToManager"
+      }
+    ],
+    "thermal": {
+      "schema": "subsystem",
+      "temperatures": [
+        {
+          "name": "Battery #1 Temperature",
+          "reading_c": 33,
+          "upper_critical_c": 60,
+          "health": "OK",
+          "uri": "/redfish/v1/Chassis/1U/Sensors/Battery1Temp"
+        }
+      ],
+      "fans": [
+        {
+          "name": "Fan Bay 1",
+          "speed": 2200,
+          "unit": "RPM",
+          "health": "OK",
+          "state": "Enabled",
+          "uri": "/redfish/v1/Chassis/1U/ThermalSubsystem/Fans/Bay1"
+        },
+        {
+          "name": "Fan Bay 2",
+          "speed": 2400,
+          "unit": "RPM",
+          "health": "OK",
+          "state": "Enabled",
+          "uri": "/redfish/v1/Chassis/1U/ThermalSubsystem/Fans/Bay2"
+        },
+        {
+          "name": "Fan for CPU 1",
+          "speed": 45,
+          "unit": "percent",
+          "health": "OK",
+          "state": "Enabled",
+          "uri": "/redfish/v1/Chassis/1U/ThermalSubsystem/Fans/CPU1"
+        },
+        {
+          "name": "Fan for CPU 2",
+          "speed": 1490,
+          "unit": "RPM",
+          "health": "OK",
+          "state": "Enabled",
+          "uri": "/redfish/v1/Chassis/1U/ThermalSubsystem/Fans/CPU2"
+        }
+      ]
+    },
+    "power": {
+      "schema": "subsystem",
+      "psus": [
+        {
+          "name": "Power Supply Bay 1",
+          "health": "Warning",
+          "state": "Enabled",
+          "uri": "/redfish/v1/Chassis/1U/PowerSubsystem/PowerSupplies/Bay1"
+        },
+        {
+          "name": "Power Supply Bay 2",
+          "health": "",
+          "state": "Absent",
+          "uri": "/redfish/v1/Chassis/1U/PowerSubsystem/PowerSupplies/Bay2"
+        }
+      ],
+      "power_watts": null,
+      "redundancy": true
+    },
+    "firmware": [
+      {
+        "id": "BMC",
+        "name": "Contoso BMC Firmware",
+        "version": "1.45.455b66-rev4",
+        "uri": "/redfish/v1/UpdateService/FirmwareInventory/BMC"
+      },
+      {
+        "id": "SS",
+        "name": "Contoso Simple Storage Firmware",
+        "version": "2.50",
+        "uri": "/redfish/v1/UpdateService/FirmwareInventory/SS"
+      },
+      {
+        "id": "BIOS",
+        "name": "Contoso BIOS Firmware",
+        "version": "P79 v1.45",
+        "uri": "/redfish/v1/UpdateService/FirmwareInventory/BIOS"
+      }
+    ],
+    "manager": {
+      "uri": "/redfish/v1/Managers/BMC",
+      "health": "OK",
+      "state": "Enabled",
+      "firmware_version": "1.45.455b66-rev4",
+      "datetime": "2015-03-13T04:14:33+06:00"
+    },
+    "sel_entries": [
+      {
+        "created": "2012-03-07T14:44:00Z",
+        "severity": "Critical",
+        "message_id": "0x592A28",
+        "message": "Temperature threshold exceeded",
+        "uri": "/redfish/v1/Systems/437XR1138R2/LogServices/Log1/Entries/1"
+      },
+      {
+        "created": "2012-03-07T14:45:00Z",
+        "severity": "Critical",
+        "message_id": "0x592E28",
+        "message": "Temperature threshold exceeded",
+        "uri": "/redfish/v1/Systems/437XR1138R2/LogServices/Log1/Entries/2"
+      },
+      {
+        "created": "2012-03-07T14:44:00Z",
+        "severity": "Critical",
+        "message_id": "Event.1.0.TempWayTooHot",
+        "message": "System May be Melting",
+        "uri": "/redfish/v1/Managers/BMC/LogServices/Log/Entries/1"
+      }
+    ]
+  },
+  "comparison": null
+}

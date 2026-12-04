@@ -1,0 +1,26 @@
+redfish-qual 1.0.0  target=http://127.0.0.1:8322  profile=gpu-server-8x  mode=onboarding
+┏━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ Check   ┃ Status ┃ Evidence                                                                      ┃
+┡━━━━━━━━━╇━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ CONN-01 │ PASS   │ HTTP 200 from /redfish/v1/, RedfishVersion 1.16.0                             │
+│ AUTH-01 │ WARN   │ Authenticated session established; plain HTTP (credentials and data           │
+│         │        │ unencrypted); no credentials supplied; service answered anonymously           │
+│ SYS-01  │ PASS   │ Health=OK, State=Enabled                                                      │
+│ SYS-02  │ PASS   │ PowerState=On (expected On)                                                   │
+│ INV-01  │ PASS   │ 2 populated CPU(s): Intel Xeon Platinum 8480+; Intel Xeon Platinum 8480+      │
+│ INV-02  │ PASS   │ 32 populated DIMMs, 2048 GiB total                                            │
+│ INV-03  │ PASS   │ 4 populated drives, 3576 GiB total                                            │
+│ INV-04  │ PASS   │ 2 interfaces, 1 LinkUp: NIC1=LinkUp, NIC2=LinkDown                            │
+│ FW-01   │ PASS   │ bios 2.12.0 >= 2.10.0; bmc 7.10.00 >= 7.00.00; nic 22.31.1014 >= 22.31.1014   │
+│ THM-01  │ PASS   │ 4 sensors (legacy schema); hottest GPU0 Temp 71C (critical 95C)               │
+│ THM-02  │ PASS   │ 8 fans, speeds 4500-4500 RPM                                                  │
+│ PWR-01  │ PASS   │ 4 populated PSUs (4 OK), redundancy=True                                      │
+│ PWR-02  │ PASS   │ 1450 W within expected 400-3000 W                                             │
+│ SEL-01  │ PASS   │ No Critical entries last 7 days (2 entries in window)                         │
+│ SEL-02  │ PASS   │ No MessageId repeats more than 3x last 7 days                                 │
+│ BMC-01  │ PASS   │ Manager health=OK, firmware=7.10.00, clock skew 0s (tolerance 300s)           │
+└─────────┴────────┴───────────────────────────────────────────────────────────────────────────────┘
+VERDICT: WARN  (15 pass, 1 warn, 0 fail, 0 skip)  exit code 1
+json report: /home/hatch/workspace/redfish-qual/evidence/demo/healthy/report.json
+markdown report: /home/hatch/workspace/redfish-qual/evidence/demo/healthy/report.md
+raw evidence: /home/hatch/workspace/redfish-qual/evidence/demo/healthy/raw

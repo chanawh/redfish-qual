@@ -1,0 +1,28 @@
+# CI: install from a clean checkout and run the full fault-injection
+# suite. The tests serve DMTF-style mockup JSON locally, so no BMC
+# hardware and no external mockup download are needed.
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install -e . pytest
+      - name: Entry point smoke test
+        run: .venv/bin/redfish-qual --help
+      - name: Tests (52: per-check fault injection, units, CLI)
+        run: .venv/bin/python -m pytest -q

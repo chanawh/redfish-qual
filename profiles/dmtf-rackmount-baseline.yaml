@@ -1,0 +1,3 @@
+# Minimum firmware for the DMTF public-rackmount1 mockup.
+bios: {min_version: "P79 v1.40"}
+bmc: {min_version: "1.40"}

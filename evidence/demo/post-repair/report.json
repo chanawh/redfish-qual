@@ -1,0 +1,688 @@
+{
+  "target": "http://127.0.0.1:8322",
+  "profile_name": "gpu-server-8x",
+  "mode": "post-repair",
+  "tool_version": "1.0.0",
+  "generated_at": "2026-12-04T23:30:04Z",
+  "verdict": "WARN",
+  "exit_code": 1,
+  "counts": {
+    "PASS": 15,
+    "WARN": 1,
+    "FAIL": 0,
+    "SKIP": 0
+  },
+  "checks": [
+    {
+      "check_id": "CONN-01",
+      "name": "Service root reachable",
+      "status": "PASS",
+      "evidence": "HTTP 200 from /redfish/v1/, RedfishVersion 1.16.0",
+      "remediation": "",
+      "uri": "/redfish/v1/"
+    },
+    {
+      "check_id": "AUTH-01",
+      "name": "Authentication",
+      "status": "WARN",
+      "evidence": "Authenticated session established; plain HTTP (credentials and data unencrypted); no credentials supplied; service answered anonymously",
+      "remediation": "Use HTTPS and rotate default BMC credentials before onboarding.",
+      "uri": "/redfish/v1/"
+    },
+    {
+      "check_id": "SYS-01",
+      "name": "System health",
+      "status": "PASS",
+      "evidence": "Health=OK, State=Enabled",
+      "remediation": "",
+      "uri": "/redfish/v1/Systems/1"
+    },
+    {
+      "check_id": "SYS-02",
+      "name": "Power state",
+      "status": "PASS",
+      "evidence": "PowerState=On (expected On)",
+      "remediation": "",
+      "uri": "/redfish/v1/Systems/1"
+    },
+    {
+      "check_id": "INV-01",
+      "name": "CPU inventory",
+      "status": "PASS",
+      "evidence": "2 populated CPU(s): Intel Xeon Platinum 8480+; Intel Xeon Platinum 8480+",
+      "remediation": "",
+      "uri": "/redfish/v1/Systems/1/Processors/CPU1"
+    },
+    {
+      "check_id": "INV-02",
+      "name": "Memory inventory",
+      "status": "PASS",
+      "evidence": "32 populated DIMMs, 2048 GiB total",
+      "remediation": "",
+      "uri": "/redfish/v1/Systems/1/Memory/DIMM1"
+    },
+    {
+      "check_id": "INV-03",
+      "name": "Storage inventory",
+      "status": "PASS",
+      "evidence": "4 populated drives, 3576 GiB total",
+      "remediation": "",
+      "uri": "/redfish/v1/Systems/1/Storage/1/Drives/0"
+    },
+    {
+      "check_id": "INV-04",
+      "name": "NIC inventory",
+      "status": "PASS",
+      "evidence": "2 interfaces, 1 LinkUp: NIC1=LinkUp, NIC2=LinkDown",
+      "remediation": "",
+      "uri": "/redfish/v1/Systems/1/EthernetInterfaces/NIC1"
+    },
+    {
+      "check_id": "FW-01",
+      "name": "Firmware vs baseline",
+      "status": "PASS",
+      "evidence": "bios 2.12.0 >= 2.10.0; bmc 7.10.00 >= 7.00.00; nic 22.31.1014 >= 22.31.1014",
+      "remediation": "",
+      "uri": "/redfish/v1/UpdateService/FirmwareInventory/bios"
+    },
+    {
+      "check_id": "THM-01",
+      "name": "Temperatures",
+      "status": "PASS",
+      "evidence": "4 sensors (legacy schema); hottest GPU0 Temp 71C (critical 95C)",
+      "remediation": "",
+      "uri": "/redfish/v1/Chassis/1/Thermal"
+    },
+    {
+      "check_id": "THM-02",
+      "name": "Fans",
+      "status": "PASS",
+      "evidence": "8 fans, speeds 4500-4500 RPM",
+      "remediation": "",
+      "uri": "/redfish/v1/Chassis/1/Thermal"
+    },
+    {
+      "check_id": "PWR-01",
+      "name": "PSUs",
+      "status": "PASS",
+      "evidence": "4 populated PSUs (4 OK), redundancy=True",
+      "remediation": "",
+      "uri": "/redfish/v1/Chassis/1/Power"
+    },
+    {
+      "check_id": "PWR-02",
+      "name": "Power draw",
+      "status": "PASS",
+      "evidence": "1450 W within expected 400-3000 W",
+      "remediation": "",
+      "uri": ""
+    },
+    {
+      "check_id": "SEL-01",
+      "name": "Event log severity",
+      "status": "PASS",
+      "evidence": "No Critical entries since repair time 2026-12-04T00:00:00Z (0 entries in window)",
+      "remediation": "",
+      "uri": ""
+    },
+    {
+      "check_id": "SEL-02",
+      "name": "Repeated events",
+      "status": "PASS",
+      "evidence": "No MessageId repeats more than 3x since repair time 2026-12-04T00:00:00Z",
+      "remediation": "",
+      "uri": ""
+    },
+    {
+      "check_id": "BMC-01",
+      "name": "BMC health",
+      "status": "PASS",
+      "evidence": "Manager health=OK, firmware=7.10.00, clock skew 0s (tolerance 300s)",
+      "remediation": "",
+      "uri": "/redfish/v1/Managers/1"
+    }
+  ],
+  "snapshot": {
+    "redfish_version": "1.16.0",
+    "service_root_uri": "/redfish/v1/",
+    "missing": [],
+    "system": {
+      "uri": "/redfish/v1/Systems/1",
+      "health": "OK",
+      "state": "Enabled",
+      "power_state": "On",
+      "manufacturer": "Contoso",
+      "model": "GPU Server 8x",
+      "serial": "SN-0001",
+      "processor_summary": {
+        "Count": 2,
+        "Model": "Intel Xeon Platinum 8480+"
+      },
+      "memory_summary": {
+        "TotalSystemMemoryGiB": 2048
+      }
+    },
+    "processors": [
+      {
+        "id": "CPU1",
+        "model": "Intel Xeon Platinum 8480+",
+        "processor_type": "CPU",
+        "health": "OK",
+        "state": "Enabled",
+        "uri": "/redfish/v1/Systems/1/Processors/CPU1"
+      },
+      {
+        "id": "CPU2",
+        "model": "Intel Xeon Platinum 8480+",
+        "processor_type": "CPU",
+        "health": "OK",
+        "state": "Enabled",
+        "uri": "/redfish/v1/Systems/1/Processors/CPU2"
+      }
+    ],
+    "memory": [
+      {
+        "id": "DIMM1",
+        "capacity_mib": 65536,
+        "health": "OK",
+        "state": "Enabled",
+        "uri": "/redfish/v1/Systems/1/Memory/DIMM1"
+      },
+      {
+        "id": "DIMM2",
+        "capacity_mib": 65536,
+        "health": "OK",
+        "state": "Enabled",
+        "uri": "/redfish/v1/Systems/1/Memory/DIMM2"
+      },
+      {
+        "id": "DIMM3",
+        "capacity_mib": 65536,
+        "health": "OK",
+        "state": "Enabled",
+        "uri": "/redfish/v1/Systems/1/Memory/DIMM3"
+      },
+      {
+        "id": "DIMM4",
+        "capacity_mib": 65536,
+        "health": "OK",
+        "state": "Enabled",
+        "uri": "/redfish/v1/Systems/1/Memory/DIMM4"
+      },
+      {
+        "id": "DIMM5",
+        "capacity_mib": 65536,
+        "health": "OK",
+        "state": "Enabled",
+        "uri": "/redfish/v1/Systems/1/Memory/DIMM5"
+      },
+      {
+        "id": "DIMM6",
+        "capacity_mib": 65536,
+        "health": "OK",
+        "state": "Enabled",
+        "uri": "/redfish/v1/Systems/1/Memory/DIMM6"
+      },
+      {
+        "id": "DIMM7",
+        "capacity_mib": 65536,
+        "health": "OK",
+        "state": "Enabled",
+        "uri": "/redfish/v1/Systems/1/Memory/DIMM7"
+      },
+      {
+        "id": "DIMM8",
+        "capacity_mib": 65536,
+        "health": "OK",
+        "state": "Enabled",
+        "uri": "/redfish/v1/Systems/1/Memory/DIMM8"
+      },
+      {
+        "id": "DIMM9",
+        "capacity_mib": 65536,
+        "health": "OK",
+        "state": "Enabled",
+        "uri": "/redfish/v1/Systems/1/Memory/DIMM9"
+      },
+      {
+        "id": "DIMM10",
+        "capacity_mib": 65536,
+        "health": "OK",
+        "state": "Enabled",
+        "uri": "/redfish/v1/Systems/1/Memory/DIMM10"
+      },
+      {
+        "id": "DIMM11",
+        "capacity_mib": 65536,
+        "health": "OK",
+        "state": "Enabled",
+        "uri": "/redfish/v1/Systems/1/Memory/DIMM11"
+      },
+      {
+        "id": "DIMM12",
+        "capacity_mib": 65536,
+        "health": "OK",
+        "state": "Enabled",
+        "uri": "/redfish/v1/Systems/1/Memory/DIMM12"
+      },
+      {
+        "id": "DIMM13",
+        "capacity_mib": 65536,
+        "health": "OK",
+        "state": "Enabled",
+        "uri": "/redfish/v1/Systems/1/Memory/DIMM13"
+      },
+      {
+        "id": "DIMM14",
+        "capacity_mib": 65536,
+        "health": "OK",
+        "state": "Enabled",
+        "uri": "/redfish/v1/Systems/1/Memory/DIMM14"
+      },
+      {
+        "id": "DIMM15",
+        "capacity_mib": 65536,
+        "health": "OK",
+        "state": "Enabled",
+        "uri": "/redfish/v1/Systems/1/Memory/DIMM15"
+      },
+      {
+        "id": "DIMM16",
+        "capacity_mib": 65536,
+        "health": "OK",
+        "state": "Enabled",
+        "uri": "/redfish/v1/Systems/1/Memory/DIMM16"
+      },
+      {
+        "id": "DIMM17",
+        "capacity_mib": 65536,
+        "health": "OK",
+        "state": "Enabled",
+        "uri": "/redfish/v1/Systems/1/Memory/DIMM17"
+      },
+      {
+        "id": "DIMM18",
+        "capacity_mib": 65536,
+        "health": "OK",
+        "state": "Enabled",
+        "uri": "/redfish/v1/Systems/1/Memory/DIMM18"
+      },
+      {
+        "id": "DIMM19",
+        "capacity_mib": 65536,
+        "health": "OK",
+        "state": "Enabled",
+        "uri": "/redfish/v1/Systems/1/Memory/DIMM19"
+      },
+      {
+        "id": "DIMM20",
+        "capacity_mib": 65536,
+        "health": "OK",
+        "state": "Enabled",
+        "uri": "/redfish/v1/Systems/1/Memory/DIMM20"
+      },
+      {
+        "id": "DIMM21",
+        "capacity_mib": 65536,
+        "health": "OK",
+        "state": "Enabled",
+        "uri": "/redfish/v1/Systems/1/Memory/DIMM21"
+      },
+      {
+        "id": "DIMM22",
+        "capacity_mib": 65536,
+        "health": "OK",
+        "state": "Enabled",
+        "uri": "/redfish/v1/Systems/1/Memory/DIMM22"
+      },
+      {
+        "id": "DIMM23",
+        "capacity_mib": 65536,
+        "health": "OK",
+        "state": "Enabled",
+        "uri": "/redfish/v1/Systems/1/Memory/DIMM23"
+      },
+      {
+        "id": "DIMM24",
+        "capacity_mib": 65536,
+        "health": "OK",
+        "state": "Enabled",
+        "uri": "/redfish/v1/Systems/1/Memory/DIMM24"
+      },
+      {
+        "id": "DIMM25",
+        "capacity_mib": 65536,
+        "health": "OK",
+        "state": "Enabled",
+        "uri": "/redfish/v1/Systems/1/Memory/DIMM25"
+      },
+      {
+        "id": "DIMM26",
+        "capacity_mib": 65536,
+        "health": "OK",
+        "state": "Enabled",
+        "uri": "/redfish/v1/Systems/1/Memory/DIMM26"
+      },
+      {
+        "id": "DIMM27",
+        "capacity_mib": 65536,
+        "health": "OK",
+        "state": "Enabled",
+        "uri": "/redfish/v1/Systems/1/Memory/DIMM27"
+      },
+      {
+        "id": "DIMM28",
+        "capacity_mib": 65536,
+        "health": "OK",
+        "state": "Enabled",
+        "uri": "/redfish/v1/Systems/1/Memory/DIMM28"
+      },
+      {
+        "id": "DIMM29",
+        "capacity_mib": 65536,
+        "health": "OK",
+        "state": "Enabled",
+        "uri": "/redfish/v1/Systems/1/Memory/DIMM29"
+      },
+      {
+        "id": "DIMM30",
+        "capacity_mib": 65536,
+        "health": "OK",
+        "state": "Enabled",
+        "uri": "/redfish/v1/Systems/1/Memory/DIMM30"
+      },
+      {
+        "id": "DIMM31",
+        "capacity_mib": 65536,
+        "health": "OK",
+        "state": "Enabled",
+        "uri": "/redfish/v1/Systems/1/Memory/DIMM31"
+      },
+      {
+        "id": "DIMM32",
+        "capacity_mib": 65536,
+        "health": "OK",
+        "state": "Enabled",
+        "uri": "/redfish/v1/Systems/1/Memory/DIMM32"
+      }
+    ],
+    "drives": [
+      {
+        "id": "Drive0",
+        "capacity_bytes": 960000000000,
+        "health": "OK",
+        "state": "Enabled",
+        "uri": "/redfish/v1/Systems/1/Storage/1/Drives/0"
+      },
+      {
+        "id": "Drive1",
+        "capacity_bytes": 960000000000,
+        "health": "OK",
+        "state": "Enabled",
+        "uri": "/redfish/v1/Systems/1/Storage/1/Drives/1"
+      },
+      {
+        "id": "Drive2",
+        "capacity_bytes": 960000000000,
+        "health": "OK",
+        "state": "Enabled",
+        "uri": "/redfish/v1/Systems/1/Storage/1/Drives/2"
+      },
+      {
+        "id": "Drive3",
+        "capacity_bytes": 960000000000,
+        "health": "OK",
+        "state": "Enabled",
+        "uri": "/redfish/v1/Systems/1/Storage/1/Drives/3"
+      }
+    ],
+    "nics": [
+      {
+        "id": "NIC1",
+        "link_status": "LinkUp",
+        "mac": "00:11:22:33:44:50",
+        "health": "OK",
+        "state": "Enabled",
+        "uri": "/redfish/v1/Systems/1/EthernetInterfaces/NIC1"
+      },
+      {
+        "id": "NIC2",
+        "link_status": "LinkDown",
+        "mac": "00:11:22:33:44:51",
+        "health": "OK",
+        "state": "Enabled",
+        "uri": "/redfish/v1/Systems/1/EthernetInterfaces/NIC2"
+      }
+    ],
+    "thermal": {
+      "schema": "legacy",
+      "temperatures": [
+        {
+          "name": "CPU1 Temp",
+          "reading_c": 62,
+          "upper_critical_c": 95,
+          "health": "OK",
+          "uri": "/redfish/v1/Chassis/1/Thermal"
+        },
+        {
+          "name": "CPU2 Temp",
+          "reading_c": 64,
+          "upper_critical_c": 95,
+          "health": "OK",
+          "uri": "/redfish/v1/Chassis/1/Thermal"
+        },
+        {
+          "name": "Inlet Temp",
+          "reading_c": 24,
+          "upper_critical_c": 45,
+          "health": "OK",
+          "uri": "/redfish/v1/Chassis/1/Thermal"
+        },
+        {
+          "name": "GPU0 Temp",
+          "reading_c": 71,
+          "upper_critical_c": 95,
+          "health": "OK",
+          "uri": "/redfish/v1/Chassis/1/Thermal"
+        }
+      ],
+      "fans": [
+        {
+          "name": "Fan1",
+          "speed": 4500,
+          "unit": "RPM",
+          "health": "OK",
+          "state": "Enabled",
+          "uri": "/redfish/v1/Chassis/1/Thermal"
+        },
+        {
+          "name": "Fan2",
+          "speed": 4500,
+          "unit": "RPM",
+          "health": "OK",
+          "state": "Enabled",
+          "uri": "/redfish/v1/Chassis/1/Thermal"
+        },
+        {
+          "name": "Fan3",
+          "speed": 4500,
+          "unit": "RPM",
+          "health": "OK",
+          "state": "Enabled",
+          "uri": "/redfish/v1/Chassis/1/Thermal"
+        },
+        {
+          "name": "Fan4",
+          "speed": 4500,
+          "unit": "RPM",
+          "health": "OK",
+          "state": "Enabled",
+          "uri": "/redfish/v1/Chassis/1/Thermal"
+        },
+        {
+          "name": "Fan5",
+          "speed": 4500,
+          "unit": "RPM",
+          "health": "OK",
+          "state": "Enabled",
+          "uri": "/redfish/v1/Chassis/1/Thermal"
+        },
+        {
+          "name": "Fan6",
+          "speed": 4500,
+          "unit": "RPM",
+          "health": "OK",
+          "state": "Enabled",
+          "uri": "/redfish/v1/Chassis/1/Thermal"
+        },
+        {
+          "name": "Fan7",
+          "speed": 4500,
+          "unit": "RPM",
+          "health": "OK",
+          "state": "Enabled",
+          "uri": "/redfish/v1/Chassis/1/Thermal"
+        },
+        {
+          "name": "Fan8",
+          "speed": 4500,
+          "unit": "RPM",
+          "health": "OK",
+          "state": "Enabled",
+          "uri": "/redfish/v1/Chassis/1/Thermal"
+        }
+      ]
+    },
+    "power": {
+      "schema": "legacy",
+      "psus": [
+        {
+          "name": "PSU1",
+          "health": "OK",
+          "state": "Enabled",
+          "uri": "/redfish/v1/Chassis/1/Power"
+        },
+        {
+          "name": "PSU2",
+          "health": "OK",
+          "state": "Enabled",
+          "uri": "/redfish/v1/Chassis/1/Power"
+        },
+        {
+          "name": "PSU3",
+          "health": "OK",
+          "state": "Enabled",
+          "uri": "/redfish/v1/Chassis/1/Power"
+        },
+        {
+          "name": "PSU4",
+          "health": "OK",
+          "state": "Enabled",
+          "uri": "/redfish/v1/Chassis/1/Power"
+        }
+      ],
+      "power_watts": 1450,
+      "redundancy": true
+    },
+    "firmware": [
+      {
+        "id": "bios",
+        "name": "System BIOS",
+        "version": "2.12.0",
+        "uri": "/redfish/v1/UpdateService/FirmwareInventory/bios"
+      },
+      {
+        "id": "bmc",
+        "name": "BMC Firmware",
+        "version": "7.10.00",
+        "uri": "/redfish/v1/UpdateService/FirmwareInventory/bmc"
+      },
+      {
+        "id": "nic1",
+        "name": "NIC Firmware",
+        "version": "22.31.1014",
+        "uri": "/redfish/v1/UpdateService/FirmwareInventory/nic1"
+      }
+    ],
+    "manager": {
+      "uri": "/redfish/v1/Managers/1",
+      "health": "OK",
+      "state": "Enabled",
+      "firmware_version": "7.10.00",
+      "datetime": "2026-12-04T12:00:00Z"
+    },
+    "sel_entries": [
+      {
+        "created": "2026-12-03T08:00:00Z",
+        "severity": "OK",
+        "message_id": "Base.1.0.PowerOn",
+        "message": "System powered on",
+        "uri": "/redfish/v1/Systems/1/LogServices/Log1/Entries/1"
+      },
+      {
+        "created": "2026-12-03T09:00:00Z",
+        "severity": "OK",
+        "message_id": "Base.1.0.SelfTestPassed",
+        "message": "POST passed",
+        "uri": "/redfish/v1/Systems/1/LogServices/Log1/Entries/2"
+      },
+      {
+        "created": "2026-12-03T10:00:00Z",
+        "severity": "Critical",
+        "message_id": "Memory.1.0.DIMMFailure",
+        "message": "DIMM7 uncorrectable ECC error",
+        "uri": "/redfish/v1/Systems/1/LogServices/Log1/Entries/3"
+      }
+    ]
+  },
+  "comparison": {
+    "verdict": "WARN",
+    "fixed": [
+      {
+        "check_id": "INV-02",
+        "name": "Memory inventory",
+        "before": "FAIL",
+        "after": "PASS",
+        "evidence": "32 populated DIMMs, 2048 GiB total"
+      },
+      {
+        "check_id": "FW-01",
+        "name": "Firmware vs baseline",
+        "before": "FAIL",
+        "after": "PASS",
+        "evidence": "bios 2.12.0 >= 2.10.0; bmc 7.10.00 >= 7.00.00; nic 22.31.1014 >= 22.31.1014"
+      },
+      {
+        "check_id": "PWR-01",
+        "name": "PSUs",
+        "before": "FAIL",
+        "after": "PASS",
+        "evidence": "4 populated PSUs (4 OK), redundancy=True"
+      },
+      {
+        "check_id": "SEL-01",
+        "name": "Event log severity",
+        "before": "FAIL",
+        "after": "PASS",
+        "evidence": "No Critical entries since repair time 2026-12-04T00:00:00Z (0 entries in window)"
+      }
+    ],
+    "regressions": [],
+    "still_failing": [],
+    "improved_to_warn": [],
+    "carried_warnings": [
+      {
+        "check_id": "AUTH-01",
+        "name": "Authentication",
+        "before": "WARN",
+        "after": "WARN",
+        "evidence": "Authenticated session established; plain HTTP (credentials and data unencrypted); no credentials supplied; service answered anonymously"
+      }
+    ],
+    "inventory_diffs": [
+      "firmware bios: 2.9.0 -> 2.12.0"
+    ],
+    "baseline_generated_at": "2026-12-04T23:30:03Z",
+    "baseline_verdict": "FAIL"
+  }
+}

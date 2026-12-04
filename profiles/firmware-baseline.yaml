@@ -1,0 +1,4 @@
+# Minimum firmware versions (compared numerically, never as strings).
+bios: {min_version: "2.10.0"}
+bmc: {min_version: "7.00.00"}
+nic: {min_version: "22.31.1014"}

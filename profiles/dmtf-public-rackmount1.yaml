@@ -1,0 +1,18 @@
+# Profile matched to the DMTF public-rackmount1 mockup (1 populated CPU,
+# 3x32 GiB DIMMs + 1 empty slot, 1 populated PSU + 1 empty bay, 4 fans).
+name: dmtf-public-rackmount1
+expected:
+  power_state: "On"
+  cpu: {count: 1, model_contains: "Xeon"}
+  memory: {dimm_count: 3, total_gib: 96}
+  storage: {drive_count: 1, min_total_gib: 0}
+  nic: {count: 2, link_up_min: 2}
+  psu: {count: 1, redundancy: true}
+  fans: {min_count: 4}
+  power: {min_watts: 0, max_watts: 100000}
+thresholds:
+  temp_margin_c: 5
+  sel_lookback_days: 7
+  sel_repeat_limit: 3
+  sel_ignore_message_ids: []
+  bmc_clock_tolerance_s: 300

@@ -1,0 +1,28 @@
+# Changelog
+
+## v1.0.0 — 2026-12-04
+
+Initial release, built to the Redfish/BMC Qualification Tool spec.
+
+- Read-only Redfish client (GET only, TLS verification on by default,
+  retries, explicit timeout/auth/TLS/malformed-JSON errors, raw-response
+  capture) and a link-following collector covering legacy Thermal/Power
+  and newer ThermalSubsystem/PowerSubsystem + Sensors schemas.
+- 16 checks (CONN-01, AUTH-01, SYS-01/02, INV-01..04, FW-01, THM-01/02,
+  PWR-01/02, SEL-01/02, BMC-01), each PASS/WARN/FAIL/SKIP with evidence,
+  remediation hint, and resource URI. YAML profiles and firmware
+  baselines; numeric firmware version comparison.
+- Onboarding and post-repair modes. Post-repair diffs against a baseline
+  report (fixed / regressions / still failing / carried warnings /
+  inventory diffs) and counts only SEL entries at/after the repair time.
+- Console (rich), JSON, and markdown reports; raw Redfish responses
+  saved as evidence. Exit codes 0/1/2/3.
+- Provider scorecard: check-failure frequency, repeat failures, and
+  repair-verification rate across report sets.
+- 52 tests: a test per check ID, fault-injection mockup fixtures, unit
+  tests (version comparison, profiles, SEL windows, compare, scorecard),
+  and CLI end-to-end tests.
+- Demo (`scripts/run_demo.py`) against the DMTF Redfish Mockup Server,
+  including DMTF's public-rackmount1 mockup. Real-schema fixes from that
+  data: SpeedPercent-object fans, PowerSupplyRedundancy naming,
+  Absent-part exclusion, accelerator exclusion from CPU counts.
