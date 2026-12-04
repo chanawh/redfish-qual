@@ -55,7 +55,8 @@ def build_scorecard(reports: list[dict]) -> dict:
     verified = sum(1 for r in post_repair
                    if r["comparison"]["fixed"]
                    and not r["comparison"]["regressions"]
-                   and not r["comparison"]["still_failing"])
+                   and not r["comparison"]["still_failing"]
+                   and not r["comparison"].get("new_failures"))
     check_failures = Counter()
     for r in reports:
         for c in r.get("checks", []):

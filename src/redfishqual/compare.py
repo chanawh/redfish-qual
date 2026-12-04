@@ -65,19 +65,29 @@ def compare_reports(baseline: Report, current: Report) -> dict:
     before, after = _by_id(baseline), _by_id(current)
     fixed, regressions, still_failing = [], [], []
     improved_to_warn, carried_warnings = [], []
-    for cid, old in before.items():
-        new = after.get(cid)
-        if new is None:
-            continue
+    new_failures, new_warnings, lost_coverage = [], [], []
+    for cid, new in after.items():
+        old = before.get(cid)
         entry = {"check_id": cid, "name": new.name,
-                 "before": old.status.value, "after": new.status.value,
+                 "before": old.status.value if old else "ABSENT",
+                 "after": new.status.value,
                  "evidence": new.evidence}
+        if old is None or old.status is Status.SKIP:
+            # No baseline verdict to compare against: a current FAIL or
+            # WARN is new evidence and must move the verdict. Without
+            # this branch a SKIP->FAIL transition was silently masked.
+            if new.status is Status.FAIL:
+                new_failures.append(entry)
+            elif new.status is Status.WARN:
+                new_warnings.append(entry)
+            continue
         if old.status is Status.FAIL:
             if new.status is Status.PASS:
                 fixed.append(entry)
             elif new.status is Status.WARN:
                 improved_to_warn.append(entry)
             else:
+                # FAIL or SKIP: the fault is unproven fixed either way.
                 still_failing.append(entry)
         elif old.status is Status.WARN:
             if new.status is Status.PASS:
@@ -86,14 +96,21 @@ def compare_reports(baseline: Report, current: Report) -> dict:
                 # Unchanged warning the repair was never meant to fix
                 # (e.g. lab HTTP transport): carried, not still failing.
                 carried_warnings.append(entry)
+            elif new.status is Status.SKIP:
+                lost_coverage.append(entry)
             else:
                 still_failing.append(entry)  # WARN worsened to FAIL
-        elif old.status is Status.PASS and new.status in (Status.FAIL, Status.WARN):
-            regressions.append(entry)
+        elif old.status is Status.PASS:
+            if new.status in (Status.FAIL, Status.WARN):
+                regressions.append(entry)
+            elif new.status is Status.SKIP:
+                # A resource that vanished after a repair is suspicious.
+                lost_coverage.append(entry)
 
-    if still_failing or regressions:
+    if still_failing or regressions or new_failures:
         verdict = "FAIL"
-    elif improved_to_warn or any(c.status is Status.WARN for c in current.checks):
+    elif (improved_to_warn or new_warnings or lost_coverage
+          or any(c.status is Status.WARN for c in current.checks)):
         verdict = "WARN"
     else:
         verdict = "PASS"
@@ -105,6 +122,9 @@ def compare_reports(baseline: Report, current: Report) -> dict:
         "still_failing": still_failing,
         "improved_to_warn": improved_to_warn,
         "carried_warnings": carried_warnings,
+        "new_failures": new_failures,
+        "new_warnings": new_warnings,
+        "lost_coverage": lost_coverage,
         "inventory_diffs": _inventory_diffs(baseline.snapshot, current.snapshot),
         "baseline_generated_at": baseline.generated_at,
         "baseline_verdict": baseline.verdict,

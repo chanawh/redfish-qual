@@ -49,7 +49,9 @@ def render_console(report: Report, console: Console | None = None) -> None:
                       f"verdict {comp['baseline_verdict']}): "
                       f"{len(comp['fixed'])} fixed, "
                       f"{len(comp['regressions'])} regressions, "
-                      f"{len(comp['still_failing'])} still failing")
+                      f"{len(comp['still_failing'])} still failing, "
+                      f"{len(comp.get('new_failures', []))} new failures, "
+                      f"{len(comp.get('lost_coverage', []))} lost coverage")
         for d in comp["inventory_diffs"]:
             console.print(f"  inventory diff: {d}")
 
@@ -94,13 +96,19 @@ def render_markdown(report: Report) -> str:
         for title, key in (("Fixed by the repair", "fixed"),
                            ("Regressions", "regressions"),
                            ("Still failing", "still_failing"),
+                           ("New failures (no baseline verdict)",
+                            "new_failures"),
                            ("Improved to warning", "improved_to_warn"),
+                           ("New warnings (no baseline verdict)",
+                            "new_warnings"),
+                           ("Lost coverage (was checked, now SKIP)",
+                            "lost_coverage"),
                            ("Carried warnings (unchanged, not repair scope)",
                             "carried_warnings")):
             lines.append(f"### {title}")
-            if not comp[key]:
+            if not comp.get(key):
                 lines.append("- none")
-            for e in comp[key]:
+            for e in comp.get(key, []):
                 lines.append(f"- {e['check_id']} {e['name']}: "
                              f"{e['before']} -> {e['after']} — {e['evidence']}")
             lines.append("")

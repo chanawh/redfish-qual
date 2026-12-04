@@ -92,6 +92,49 @@ def test_compare_still_failing_fails():
     assert comp["still_failing"][0]["check_id"] == "INV-02"
 
 
+def test_compare_baseline_skip_current_fail_is_new_failure():
+    # Spec repro: baseline {FW-01: SKIP, INV-02: FAIL},
+    # current {FW-01: FAIL, INV-02: PASS} must not return PASS.
+    before = _report({"FW-01": "SKIP", "INV-02": "FAIL"})
+    after = _report({"FW-01": "FAIL", "INV-02": "PASS"})
+    comp = compare_reports(before, after)
+    assert comp["verdict"] == "FAIL"
+    assert [e["check_id"] for e in comp["new_failures"]] == ["FW-01"]
+    assert [e["check_id"] for e in comp["fixed"]] == ["INV-02"]
+
+
+def test_compare_missing_from_baseline_current_fail_is_new_failure():
+    before = _report({"INV-02": "FAIL"})
+    after = _report({"INV-02": "PASS", "THM-01": "FAIL"})
+    comp = compare_reports(before, after)
+    assert comp["verdict"] == "FAIL"
+    assert [e["check_id"] for e in comp["new_failures"]] == ["THM-01"]
+
+
+def test_compare_baseline_skip_current_warn_is_new_warning():
+    before = _report({"FW-01": "SKIP", "INV-02": "FAIL"})
+    after = _report({"FW-01": "WARN", "INV-02": "PASS"})
+    comp = compare_reports(before, after)
+    assert comp["verdict"] == "WARN"
+    assert [e["check_id"] for e in comp["new_warnings"]] == ["FW-01"]
+
+
+def test_compare_pass_to_skip_is_lost_coverage_warn():
+    before = _report({"THM-01": "PASS", "INV-02": "FAIL"})
+    after = _report({"THM-01": "SKIP", "INV-02": "PASS"})
+    comp = compare_reports(before, after)
+    assert comp["verdict"] == "WARN"
+    assert [e["check_id"] for e in comp["lost_coverage"]] == ["THM-01"]
+
+
+def test_compare_fail_to_skip_still_failing():
+    before = _report({"INV-02": "FAIL"})
+    after = _report({"INV-02": "SKIP"})
+    comp = compare_reports(before, after)
+    assert comp["verdict"] == "FAIL"
+    assert [e["check_id"] for e in comp["still_failing"]] == ["INV-02"]
+
+
 def test_compare_inventory_diffs():
     snap_before = {"memory": [{"id": "DIMM1", "capacity_mib": 65536},
                               {"id": "DIMM2", "capacity_mib": 65536}],

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Fix 1: post-repair verdict no longer masks current FAILs. Checks that
+  were SKIP or absent in the baseline and now FAIL/WARN are reported as
+  new failures/new warnings and move the verdict; PASS→SKIP is reported
+  as lost coverage (WARN); FAIL→SKIP counts as still failing.
+
 ## v1.0.0 — 2026-12-04
 
 Initial release, built to the Redfish/BMC Qualification Tool spec.
