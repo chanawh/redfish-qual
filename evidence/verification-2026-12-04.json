@@ -1,1 +1,79 @@
-{"built":"2026-12-04","code_lines_python":2838,"demo":{"command":".venv/bin/python scripts/run_demo.py","scenarios":{"dmtf-rackmount":{"exit_code":1,"notes":"DMTF public-rackmount1; warns are HTTP transport, PSU Bay 1 Warning, BMC clock skew 370187127s (mockup clock set in 2015); skips: no Storage link, no power metrics","raw_responses_saved":84,"verdict":"WARN (11 pass, 3 warn, 0 fail, 2 skip)"},"failing":{"exit_code":2,"faults":"DIMM7 Critical, PSU2 Critical + redundancy lost, BIOS 2.9.0 < 2.10.0, Critical SEL DIMMFailure","verdict":"FAIL (11 pass, 1 warn, 4 fail)"},"healthy":{"exit_code":1,"raw_responses_saved":67,"verdict":"WARN (AUTH-01 HTTP only)"},"post-repair":{"comparison":"4 fixed, 0 regressions, 0 still failing; inventory diff: firmware bios 2.9.0 -> 2.12.0; pre-repair Critical SEL excluded by repair-time window","exit_code":1,"verdict":"WARN (15 pass, 1 warn)"},"scorecard":{"repair_verification":"1/1 fully verified (100%)","reports":4}},"server":"DMTF Redfish Mockup Server serving mockup JSON trees"},"environment":"Local VM, Python 3.12.3, project venv; DMTF Redfish-Mockup-Server commit 23d21f9","project":"redfish-qual (Redfish/BMC Qualification Tool)","real_schema_fixes_from_dmtf_data":["Fan SpeedPercent object {DataSourceUri, Reading, SpeedRPM} normalized","PowerSupplyRedundancy (subsystem) read alongside legacy Redundancy","Absent CPU sockets/DIMM slots/PSU bays excluded from populated counts","Accelerators (ProcessorType FPGA/GPU) excluded from CPU count","PowerMetrics followed as a link when present"],"scope_honesty":"Mockup servers and injected JSON faults only; no real BMC hardware; not production use. GPU/host-signal parsers (P12 remainder) not part of this build.","spec_source":"Redfish_BMC_Qualification_Tool_Project_Spec_0_u12f.pdf (supplied by Andrew, 2026-12-04)","tests":{"command":".venv/bin/python -m pytest -q","coverage":"a test per check ID (16), fault-injection variants, version/profile/SEL-window/compare/scorecard units, CLI exit codes and post-repair flow","result":"52 passed"}}
+{
+  "built": "2026-12-04",
+  "code_lines_python": 2838,
+  "demo": {
+    "command": ".venv/bin/python scripts/run_demo.py",
+    "scenarios": {
+      "dmtf-rackmount": {
+        "exit_code": 1,
+        "notes": "DMTF public-rackmount1; warns are HTTP transport, PSU Bay 1 Warning, BMC clock skew 370187127s (mockup clock set in 2015); skips: no Storage link, no power metrics",
+        "raw_responses_saved": 84,
+        "verdict": "WARN (11 pass, 3 warn, 0 fail, 2 skip)"
+      },
+      "failing": {
+        "exit_code": 2,
+        "faults": "DIMM7 Critical, PSU2 Critical + redundancy lost, BIOS 2.9.0 < 2.10.0, Critical SEL DIMMFailure",
+        "verdict": "FAIL (11 pass, 1 warn, 4 fail)"
+      },
+      "healthy": {
+        "exit_code": 1,
+        "raw_responses_saved": 67,
+        "verdict": "WARN (AUTH-01 HTTP only)"
+      },
+      "post-repair": {
+        "comparison": "4 fixed, 0 regressions, 0 still failing; inventory diff: firmware bios 2.9.0 -> 2.12.0; pre-repair Critical SEL excluded by repair-time window",
+        "exit_code": 1,
+        "verdict": "WARN (15 pass, 1 warn)"
+      },
+      "scorecard": {
+        "repair_verification": "1/1 fully verified (100%)",
+        "reports": 4
+      }
+    },
+    "server": "DMTF Redfish Mockup Server serving mockup JSON trees"
+  },
+  "environment": "Local VM, Python 3.12.3, project venv; DMTF Redfish-Mockup-Server commit 23d21f9",
+  "project": "redfish-qual (Redfish/BMC Qualification Tool)",
+  "real_schema_fixes_from_dmtf_data": [
+    "Fan SpeedPercent object {DataSourceUri, Reading, SpeedRPM} normalized",
+    "PowerSupplyRedundancy (subsystem) read alongside legacy Redundancy",
+    "Absent CPU sockets/DIMM slots/PSU bays excluded from populated counts",
+    "Accelerators (ProcessorType FPGA/GPU) excluded from CPU count",
+    "PowerMetrics followed as a link when present"
+  ],
+  "scope_honesty": "Mockup servers and injected JSON faults only; no real BMC hardware; not production use. GPU/host-signal parsers (P12 remainder) not part of this build.",
+  "spec_source": "Redfish_BMC_Qualification_Tool_Project_Spec_0_u12f.pdf (supplied by Andrew, 2026-12-04)",
+  "tests": {
+    "command": ".venv/bin/python -m pytest -q",
+    "coverage": "a test per check ID (16), fault-injection variants, version/profile/SEL-window/compare/scorecard units, CLI exit codes and post-repair flow",
+    "result": "52 passed"
+  },
+  "github_prep": {
+    "status": "prepared locally, not pushed (awaiting Andrew: create empty repo chanawh/redfish-qual + fresh token)",
+    "commit": "cde5365",
+    "tag": "v1.0.0",
+    "files_committed": 54,
+    "repo_files_added": [
+      ".gitignore",
+      "LICENSE (MIT)",
+      ".github/workflows/ci.yml",
+      "CHANGELOG.md",
+      "SECURITY.md",
+      "CONTRIBUTING.md",
+      "Makefile",
+      "evidence/demo/demo.cast"
+    ],
+    "clean_room_clone_test": "git clone to /tmp/redfish-qual-clone, fresh venv, pip install -e . + pytest: entry point OK, 52 passed",
+    "secrets_scan": "no credentials in repo; test fixtures use dummy local credentials only",
+    "suggested_description": "Redfish/BMC qualification CLI: onboarding and post-repair audits with evidence-backed pass/warn/fail reports",
+    "suggested_topics": [
+      "redfish",
+      "bmc",
+      "python",
+      "fleet-management",
+      "hardware-qualification",
+      "dmtf",
+      "server-diagnostics"
+    ]
+  }
+}
