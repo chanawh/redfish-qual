@@ -49,7 +49,7 @@
     "result": "52 passed"
   },
   "github_prep": {
-    "status": "prepared locally, not pushed (awaiting Andrew: create empty repo chanawh/redfish-qual + fresh token)",
+    "status": "pushed 2026-12-04",
     "commit": "cde5365",
     "tag": "v1.0.0",
     "files_committed": 54,
@@ -74,6 +74,18 @@
       "hardware-qualification",
       "dmtf",
       "server-diagnostics"
-    ]
+    ],
+    "repo_url": "https://github.com/chanawh/redfish-qual",
+    "pushed_commits": [
+      "cde5365",
+      "bdecd00",
+      "1e043e3 (CI YAML fix)"
+    ],
+    "ci": {
+      "run": 47447930336,
+      "result": "success (Python 3.11 + 3.12)",
+      "note": "first two runs failed with zero jobs: unquoted colon in a step name broke workflow YAML; fixed in 1e043e3"
+    },
+    "description_topics": "API PATCH/PUT returned 403 (token lacks Administration write); Andrew to set manually with suggested text"
   }
 }
