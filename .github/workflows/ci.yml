@@ -24,5 +24,5 @@ jobs:
           .venv/bin/pip install -e . pytest
       - name: Entry point smoke test
         run: .venv/bin/redfish-qual --help
-      - name: Tests (52: per-check fault injection, units, CLI)
+      - name: "Tests (52 - per-check fault injection, units, CLI)"
         run: .venv/bin/python -m pytest -q
