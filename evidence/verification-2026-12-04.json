@@ -108,6 +108,11 @@
       "failing": 2,
       "post-repair": 1
     },
-    "demo_notes": "dmtf-rackmount moved WARN(exit 1) -> FAIL(exit 2) under Fix 4: its 2015 BMC clock makes SEL timestamps unreliable, so 3 Critical entries from 2012 are counted instead of silently dropped. Scorecard now shows SEL-01 x2 repeat failures. Post-repair: 4 fixed, 0 regressions, 0 new failures, 0 lost coverage."
+    "demo_notes": "dmtf-rackmount moved WARN(exit 1) -> FAIL(exit 2) under Fix 4: its 2015 BMC clock makes SEL timestamps unreliable, so 3 Critical entries from 2012 are counted instead of silently dropped. Scorecard now shows SEL-01 x2 repeat failures. Post-repair: 4 fixed, 0 regressions, 0 new failures, 0 lost coverage.",
+    "pushed": "2026-12-04, main a95fefd + tag v1.1.0",
+    "ci": {
+      "run": 47453243340,
+      "result": "success (Python 3.11 + 3.12)"
+    }
   }
 }
