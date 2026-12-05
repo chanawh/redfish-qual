@@ -15,7 +15,7 @@ dependencies = [
 ]
 
 [project.scripts]
-redfish-qual = "redfishqual.cli:main"
+redfish-qual = "redfishqual.cli:entry"
 
 [tool.setuptools.packages.find]
 where = ["src"]

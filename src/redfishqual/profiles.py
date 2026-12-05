@@ -41,11 +41,66 @@ def _merge(base: dict, override: dict) -> dict:
     return out
 
 
+NUMERIC_FIELDS = (
+    "expected.cpu.count", "expected.memory.dimm_count",
+    "expected.memory.total_gib", "expected.storage.drive_count",
+    "expected.storage.min_total_gib", "expected.nic.count",
+    "expected.nic.link_up_min", "expected.psu.count",
+    "expected.fans.min_count", "expected.power.min_watts",
+    "expected.power.max_watts", "thresholds.temp_margin_c",
+    "thresholds.sel_lookback_days", "thresholds.sel_repeat_limit",
+    "thresholds.bmc_clock_tolerance_s",
+)
+STRING_FIELDS = ("name", "expected.power_state", "expected.cpu.model_contains")
+
+
+def _get(profile: dict, dotted: str):
+    node = profile
+    for part in dotted.split("."):
+        if not isinstance(node, dict) or part not in node:
+            return None
+        node = node[part]
+    return node
+
+
+def validate_profile(profile: dict) -> dict:
+    """Fail fast with a named key when a profile is structurally wrong.
+
+    A bad profile is a tool error (exit 3), never a traceback that
+    looks like WARN (exit 1).
+    """
+    def walk(defaults: dict, values: dict, prefix: str):
+        for key, default in defaults.items():
+            dotted = f"{prefix}{key}"
+            if isinstance(default, dict):
+                if not isinstance(values.get(key), dict):
+                    raise ValueError(f"{dotted} must be a mapping")
+                walk(default, values[key], dotted + ".")
+
+    walk(DEFAULTS, profile, "")
+    for dotted in NUMERIC_FIELDS:
+        value = _get(profile, dotted)
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise ValueError(f"{dotted} must be a number, got {value!r}")
+    for dotted in STRING_FIELDS:
+        value = _get(profile, dotted)
+        if not isinstance(value, str):
+            raise ValueError(f"{dotted} must be a string, got {value!r}")
+    if not isinstance(_get(profile, "expected.psu.redundancy"), bool):
+        raise ValueError("expected.psu.redundancy must be true or false")
+    ignore = _get(profile, "thresholds.sel_ignore_message_ids")
+    if not isinstance(ignore, list) or not all(
+            isinstance(x, str) for x in ignore):
+        raise ValueError(
+            "thresholds.sel_ignore_message_ids must be a list of strings")
+    return profile
+
+
 def load_profile(path: str | Path) -> dict:
     data = yaml.safe_load(Path(path).read_text()) or {}
     if not isinstance(data, dict):
         raise ValueError(f"Profile {path} is not a YAML mapping")
-    return _merge(DEFAULTS, data)
+    return validate_profile(_merge(DEFAULTS, data))
 
 
 def load_firmware_baseline(path: str | Path | None) -> dict:
@@ -53,10 +108,19 @@ def load_firmware_baseline(path: str | Path | None) -> dict:
     if not path:
         return {}
     data = yaml.safe_load(Path(path).read_text()) or {}
+    if not isinstance(data, dict):
+        raise ValueError(f"Firmware baseline {path} is not a YAML mapping")
     out: dict[str, str] = {}
     for comp, spec in data.items():
         if isinstance(spec, dict):
-            out[str(comp).lower()] = str(spec.get("min_version", ""))
-        else:
+            if "min_version" not in spec:
+                raise ValueError(
+                    f"firmware baseline entry '{comp}' has no min_version")
+            out[str(comp).lower()] = str(spec["min_version"])
+        elif isinstance(spec, (str, int, float)):
             out[str(comp).lower()] = str(spec)
+        else:
+            raise ValueError(
+                f"firmware baseline entry '{comp}' must be a mapping "
+                "with min_version or a version string")
     return out

@@ -31,7 +31,7 @@ def qualify(url, username=None, password=None, sel_since=None, profile=None):
         "now": NOW,
         "sel_since": sel_since,
     }
-    checks = run_all_checks(snap, profile or PROFILE, BASELINE, ctx)
+    checks, _errors = run_all_checks(snap, profile or PROFILE, BASELINE, ctx)
     return {c.check_id: c for c in checks}, snap
 
 

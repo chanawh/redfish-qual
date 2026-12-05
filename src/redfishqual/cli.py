@@ -15,6 +15,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import click
+import yaml
 
 from . import __version__
 from .checks import run_all_checks
@@ -84,11 +85,7 @@ def run(target, profile_path, firmware_baseline, mode, baseline,
 
     client = RedfishClient(target, username=username, password=password,
                            verify_tls=not insecure, timeout=timeout)
-    try:
-        snap = Collector(client).collect()
-    except ToolError as exc:
-        click.echo(f"TOOL ERROR ({exc.kind}): {exc.message}", err=True)
-        sys.exit(3)
+    snap = Collector(client).collect()  # ToolError -> entry() handler
 
     ctx = {
         "uses_https": client.uses_https,
@@ -97,15 +94,22 @@ def run(target, profile_path, firmware_baseline, mode, baseline,
         "now": now,
         "sel_since": sel_since if mode == "post-repair" else None,
     }
-    checks = run_all_checks(snap, profile, fw_baseline, ctx)
+    checks, tool_errors = run_all_checks(snap, profile, fw_baseline, ctx)
     report = Report(
         target=target, profile_name=profile.get("name", ""),
         mode=mode, tool_version=__version__, generated_at=utcnow_iso(),
         checks=checks, snapshot=public_snapshot(snap),
+        tool_errors=tool_errors, request_count=client.request_count,
     )
     if mode == "post-repair":
-        baseline_report = Report.from_dict(
-            json.loads(Path(baseline).read_text()))
+        baseline_data = json.loads(Path(baseline).read_text())
+        if (not isinstance(baseline_data, dict)
+                or "target" not in baseline_data
+                or not isinstance(baseline_data.get("checks"), list)):
+            raise ValueError(
+                "baseline report must be a redfish-qual report.json "
+                "containing 'target' and 'checks'")
+        baseline_report = Report.from_dict(baseline_data)
         report.comparison = compare_reports(baseline_report, report)
 
     fmt_set = {"console", "json", "markdown"} if formats == "all" else {
@@ -139,5 +143,45 @@ def scorecard(reports_dir, out_path):
         click.echo(f"scorecard written: {out_path}")
 
 
+def entry() -> None:
+    """Console entry point enforcing the exit-code contract.
+
+    0 pass, 1 warn, 2 fail, 3 tool error. Bad input (profile,
+    baseline, usage) is a tool error: it prints TOOL ERROR and exits
+    3, never a traceback that looks like WARN (1) or a click usage
+    error that looks like FAIL (2).
+    """
+    try:
+        main(standalone_mode=False)
+    except click.exceptions.Exit as exc:
+        sys.exit(exc.exit_code)
+    except SystemExit:
+        raise
+    except ToolError as exc:
+        click.echo(f"TOOL ERROR ({exc.kind}): {exc.message}", err=True)
+        sys.exit(3)
+    except click.UsageError as exc:
+        click.echo(f"TOOL ERROR (usage): {exc.format_message()}", err=True)
+        sys.exit(3)
+    except click.ClickException as exc:
+        click.echo(f"TOOL ERROR (usage): {exc.format_message()}", err=True)
+        sys.exit(3)
+    except click.Abort:
+        click.echo("TOOL ERROR (usage): aborted", err=True)
+        sys.exit(3)
+    except json.JSONDecodeError as exc:
+        click.echo(f"TOOL ERROR (input): malformed JSON: {exc}", err=True)
+        sys.exit(3)
+    except yaml.YAMLError as exc:
+        click.echo(f"TOOL ERROR (input): malformed YAML: {exc}", err=True)
+        sys.exit(3)
+    except ValueError as exc:
+        click.echo(f"TOOL ERROR (input): {exc}", err=True)
+        sys.exit(3)
+    except OSError as exc:
+        click.echo(f"TOOL ERROR (io): {exc}", err=True)
+        sys.exit(3)
+
+
 if __name__ == "__main__":
-    main()
+    entry()

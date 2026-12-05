@@ -51,6 +51,8 @@ class Report:
     checks: list[CheckResult] = field(default_factory=list)
     snapshot: dict = field(default_factory=dict)
     comparison: dict | None = None
+    tool_errors: list[str] = field(default_factory=list)
+    request_count: int = 0
 
     @property
     def verdict(self) -> str:
@@ -65,7 +67,14 @@ class Report:
 
     @property
     def exit_code(self) -> int:
-        return {"PASS": 0, "WARN": 1, "FAIL": 2}[self.verdict]
+        # A real FAIL always wins (exit 2). A crashed check is a tool
+        # error (exit 3) and outranks WARN, because part of the audit
+        # did not run.
+        if self.verdict == "FAIL":
+            return 2
+        if self.tool_errors:
+            return 3
+        return {"PASS": 0, "WARN": 1}[self.verdict]
 
     def counts(self) -> dict:
         out = {s.value: 0 for s in Status}
@@ -86,6 +95,8 @@ class Report:
             "checks": [c.to_dict() for c in self.checks],
             "snapshot": self.snapshot,
             "comparison": self.comparison,
+            "tool_errors": self.tool_errors,
+            "request_count": self.request_count,
         }
 
     @classmethod
@@ -99,6 +110,8 @@ class Report:
             checks=[CheckResult.from_dict(c) for c in d.get("checks", [])],
             snapshot=d.get("snapshot", {}),
             comparison=d.get("comparison"),
+            tool_errors=d.get("tool_errors", []),
+            request_count=d.get("request_count", 0),
         )
 
 

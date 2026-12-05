@@ -42,6 +42,10 @@ def render_console(report: Report, console: Console | None = None) -> None:
                   f"({counts['PASS']} pass, {counts['WARN']} warn, "
                   f"{counts['FAIL']} fail, {counts['SKIP']} skip)  "
                   f"exit code {report.exit_code}")
+    if report.request_count:
+        console.print(f"Redfish requests made: {report.request_count}")
+    for err in report.tool_errors:
+        console.print(f"[red]TOOL ERROR[/] {err}")
     if report.comparison:
         comp = report.comparison
         console.print(f"Post-repair vs baseline "
@@ -87,6 +91,13 @@ def render_markdown(report: Report) -> str:
             lines.append(f"- Resource: `{c.uri}`")
         if c.remediation:
             lines.append(f"- Next step: {c.remediation}")
+        lines.append("")
+    if report.tool_errors:
+        lines += ["## Tool errors", "",
+                  "These checks crashed and were not evaluated; the run "
+                  "is incomplete (exit code 3 unless a check FAILed).", ""]
+        for err in report.tool_errors:
+            lines.append(f"- {err}")
         lines.append("")
     if report.comparison:
         comp = report.comparison

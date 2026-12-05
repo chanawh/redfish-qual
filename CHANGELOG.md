@@ -6,6 +6,12 @@
   were SKIP or absent in the baseline and now FAIL/WARN are reported as
   new failures/new warnings and move the verdict; PASS→SKIP is reported
   as lost coverage (WARN); FAIL→SKIP counts as still failing.
+- Fix 2: exit-code contract enforced. Profiles and firmware baselines
+  are validated with named-key errors; one top-level handler maps bad
+  input and click usage errors to exit 3 (TOOL ERROR, no tracebacks);
+  baseline reports are validated before use; each check is
+  crash-isolated (SKIP + tool-error record, exit 3 unless a real FAIL
+  wins with exit 2).
 
 ## v1.0.0 — 2026-12-04
 
