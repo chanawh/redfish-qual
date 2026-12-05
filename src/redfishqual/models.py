@@ -132,31 +132,55 @@ def parse_iso(ts: str) -> datetime | None:
 _VERSION_PART = re.compile(r"\d+|[a-zA-Z]+")
 
 
-def parse_version(v: str) -> tuple:
-    """Parse a firmware version string into a comparable tuple.
+_PRERELEASE_RANK = {"dev": 0, "alpha": 1, "beta": 2, "pre": 3,
+                    "preview": 3, "rc": 4}
 
-    Splits on non-alphanumeric separators, compares numeric segments
-    numerically and alpha segments lexically. '2.10.0' > '2.9.0';
-    '7.00.00' == '7.0.0'. Missing trailing segments count as 0.
+
+def parse_version(v: str) -> tuple:
+    """Parse a firmware version into (core, is_release, rank, pre_num).
+
+    The numeric core compares numerically ('2.10.0' > '2.9.0',
+    '7.00.00' == '7.0.0', missing segments count as 0). Alpha
+    segments after the numeric core are pre-release markers (rc,
+    alpha, beta, pre, preview, dev, or a bare letter suffix like the
+    'a' in '2.10.0a') and sort BELOW the same core without them, so
+    '2.10.0-rc1' does not satisfy a '2.10.0' minimum while
+    '2.10.1-rc1' does. Leading alpha prefixes ('v' in 'v1.45', 'P79'
+    style prefixes) are ignored.
     """
     if v is None:
-        return ()
-    parts: list[tuple[int, object]] = []
-    for seg in re.split(r"[.\-_/ ]+", str(v).strip()):
-        if not seg:
+        return ((), 1, 0, 0)
+    tokens = _VERSION_PART.findall(str(v).strip())
+    core: list[int] = []
+    rank = num = 0
+    is_release = 1
+    i = 0
+    while i < len(tokens):
+        tok = tokens[i]
+        if tok.isdigit():
+            core.append(int(tok))
+            i += 1
             continue
-        for tok in _VERSION_PART.findall(seg):
-            if tok.isdigit():
-                parts.append((0, int(tok)))
-            else:
-                parts.append((1, tok.lower()))
-    return tuple(parts)
+        word = tok.lower()
+        i += 1
+        if word == "v" or not core:
+            continue  # version prefix, not a pre-release marker
+        if word in _PRERELEASE_RANK or len(word) == 1:
+            is_release = 0
+            rank = _PRERELEASE_RANK.get(word, 0)
+            if i < len(tokens) and tokens[i].isdigit():
+                num = int(tokens[i])
+            break
+        # Other alpha words after the core (e.g. 'rev') carry no
+        # ordering meaning here; ignore them.
+    return (tuple(core), is_release, rank, num)
 
 
 def version_at_least(found: str, minimum: str) -> bool:
     """True when `found` >= `minimum` under numeric version comparison."""
-    f, m = parse_version(found), parse_version(minimum)
-    n = max(len(f), len(m))
-    f = f + ((0, 0),) * (n - len(f))
-    m = m + ((0, 0),) * (n - len(m))
-    return f >= m
+    f_core, f_rel, f_rank, f_num = parse_version(found)
+    m_core, m_rel, m_rank, m_num = parse_version(minimum)
+    n = max(len(f_core), len(m_core))
+    f_core += (0,) * (n - len(f_core))
+    m_core += (0,) * (n - len(m_core))
+    return (f_core, f_rel, f_rank, f_num) >= (m_core, m_rel, m_rank, m_num)

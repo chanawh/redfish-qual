@@ -35,6 +35,9 @@
   below a profile-defined minimum media life
   (expected.storage.min_life_percent, off by default) also WARN where
   the BMC exposes PredictedMediaLifeLeftPercent.
+- Fix 7: pre-release versions sort below their release. 2.10.0-rc1
+  and 2.10.0a no longer satisfy a 2.10.0 minimum; 2.10.1-rc1 still
+  does. Marker order: dev < alpha/bare letter < beta < pre < rc.
 
 ## v1.0.0 — 2026-12-04
 

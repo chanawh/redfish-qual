@@ -15,6 +15,20 @@ REPO = Path(__file__).resolve().parents[1]
 NOW = datetime(2026, 12, 4, 12, 0, tzinfo=timezone.utc)
 
 
+def test_version_prerelease_ordering():
+    # A pre-release never satisfies the same version's release minimum.
+    assert not version_at_least("2.10.0-rc1", "2.10.0")
+    assert version_at_least("2.10.0", "2.10.0-rc1")
+    assert version_at_least("2.10.1-rc1", "2.10.0")
+    assert version_at_least("v2.10.0", "2.10.0")
+    assert version_at_least("7.00.00", "7.0.0")
+    assert not version_at_least("2.10.0a", "2.10.0")
+    assert not version_at_least("2.10.0-beta2", "2.10.0-rc1")
+    assert version_at_least("2.10.0-rc2", "2.10.0-rc1")
+    assert version_at_least("P79 v1.45", "P79 v1.40")
+    assert not version_at_least("P79 v1.39", "P79 v1.40")
+
+
 def test_version_numeric_not_string():
     assert version_at_least("2.10.0", "2.9.0")
     assert not version_at_least("2.9.0", "2.10.0")
