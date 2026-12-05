@@ -336,6 +336,64 @@ def test_no_expand_flag_disables(serve):
     assert client.expand_queries == 0
 
 
+# ---- client robustness (Fix 8) ------------------------------------------
+
+def test_retry_503_with_exponential_backoff(serve):
+    from redfishqual.client import RedfishClient
+    from redfishqual.collector import Collector
+
+    client = RedfishClient(serve({"flaky_503": True}))
+    delays = []
+    client._sleep = delays.append
+    client._jitter = lambda d: 0.0
+    snap = Collector(client).collect()
+    assert snap["system"]["model"] == "GPU Server 8x"
+    assert delays == [0.5, 1.0]
+
+
+def test_401_not_retried(serve):
+    import pytest
+    from redfishqual.client import RedfishClient, ToolError
+
+    client = RedfishClient(serve(auth=("admin", "s3cret")),
+                           username="admin", password="wrong")
+    client._sleep = lambda s: None
+    with pytest.raises(ToolError) as exc:
+        client.get("/redfish/v1/")
+    assert exc.value.kind == "auth"
+    assert client.request_count == 1
+
+
+def test_session_auth_lifecycle(serve):
+    import requests
+    from redfishqual.client import RedfishClient
+    from redfishqual.collector import Collector
+
+    url = serve({"session_auth": True})
+    client = RedfishClient(url, username="admin", password="s3cret",
+                           session_auth=True)
+    client.create_session()
+    snap = Collector(client).collect()
+    assert snap["system"]["model"] == "GPU Server 8x"
+    client.close()
+    resp = requests.get(
+        url + "/redfish/v1/SessionService/Sessions/1",
+        headers={"X-Auth-Token": "test-token-123"}, timeout=5)
+    assert resp.status_code == 404  # session deleted on exit
+
+
+def test_session_auth_bad_password_rejected(serve):
+    import pytest
+    from redfishqual.client import RedfishClient, ToolError
+
+    client = RedfishClient(serve({"session_auth": True}),
+                           username="admin", password="wrong",
+                           session_auth=True)
+    with pytest.raises(ToolError) as exc:
+        client.create_session()
+    assert exc.value.kind == "auth"
+
+
 # ---- real-BMC schema quirks (found against DMTF public-rackmount1) ------
 
 def test_absent_sockets_slots_and_accelerators_ignored(serve):

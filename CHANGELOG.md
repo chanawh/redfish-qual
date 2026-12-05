@@ -38,6 +38,12 @@
 - Fix 7: pre-release versions sort below their release. 2.10.0-rc1
   and 2.10.0a no longer satisfy a 2.10.0 minimum; 2.10.1-rc1 still
   does. Marker order: dev < alpha/bare letter < beta < pre < rc.
+- Fix 8: client robustness. Transient failures (timeouts, connection
+  errors, HTTP 502/503/504) retry with exponential backoff and
+  jitter; 401/403/404 never retry. New opt-in --session-auth uses a
+  Redfish session (X-Auth-Token, deleted on exit); Basic auth stays
+  the default and the GET-only guarantee is documented in
+  SECURITY.md.
 
 ## v1.0.0 — 2026-12-04
 

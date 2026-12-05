@@ -1,17 +1,27 @@
 """Read-only Redfish HTTP client.
 
 Design rules (spec section 15):
-- GET only. This client exposes no write verb and refuses non-GET.
+- GET only for qualification data. The single exception is opt-in
+  session auth (--session-auth): one POST to create a Redfish
+  session and one DELETE to end it; no other write verb exists.
+  Basic auth remains the default, preserving the GET-only guarantee.
 - TLS verification on by default; --insecure is an explicit opt-in.
 - Credentials come from the caller (env/prompt); never logged or stored.
 - Every raw response body is captured for evidence.
 - Timeouts, auth failures, TLS errors and malformed JSON are explicit.
+- Transient failures (timeouts, connection errors, HTTP 502/503/504)
+  retry with exponential backoff and jitter; 401/403/404 never retry.
 """
 
 from __future__ import annotations
 
+import random
+import time
+
 import requests
 from requests.exceptions import RequestException, SSLError, Timeout
+
+RETRYABLE_STATUS = (502, 503, 504)
 
 
 class ToolError(Exception):
@@ -33,14 +43,21 @@ class RedfishClient:
         timeout: float = 15.0,
         retries: int = 2,
         use_expand: bool = True,
+        session_auth: bool = False,
     ):
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
         self.retries = retries
         self.session = requests.Session()
         self.session.verify = verify_tls
+        self._username = username
+        self._password = password or ""
         if username:
             self.session.auth = (username, password or "")
+        self.session_auth = session_auth
+        self._session_uri: str | None = None
+        self._sleep = time.sleep
+        self._jitter = lambda delay: random.uniform(0, delay * 0.25)
         self.raw: dict[str, dict] = {}  # uri -> parsed JSON body (evidence)
         self.http_status: dict[str, int] = {}
         self.request_count = 0
@@ -66,32 +83,46 @@ class RedfishClient:
     def uses_https(self) -> bool:
         return self.base_url.lower().startswith("https://")
 
+    def _backoff(self, attempt: int) -> None:
+        delay = min(0.5 * (2 ** attempt), 8.0)
+        self._sleep(delay + self._jitter(delay))
+
     def get(self, uri: str) -> dict | None:
         """GET a Redfish URI. Returns parsed JSON, or None on 404.
 
-        Raises ToolError for connection/auth/TLS/timeout/malformed cases.
+        Raises ToolError for connection/auth/TLS/timeout/malformed
+        cases. Timeouts, connection errors, and HTTP 502/503/504 are
+        retried with exponential backoff and jitter; 401/403/404 and
+        other errors are not retried.
         """
         if not uri.startswith("/"):
             uri = "/" + uri
         url = self.base_url + uri
         last_exc: Exception | None = None
-        for _ in range(self.retries + 1):
+        resp = None
+        for attempt in range(self.retries + 1):
             try:
                 resp = self.session.get(url, timeout=self.timeout)
                 self.request_count += 1
-                break
             except SSLError as exc:
-                raise ToolError("tls", f"TLS error fetching {uri}: {exc}") from exc
-            except Timeout as exc:
+                raise ToolError(
+                    "tls", f"TLS error fetching {uri}: {exc}") from exc
+            except (Timeout, RequestException) as exc:
                 last_exc = exc
+                resp = None
+                if attempt < self.retries:
+                    self._backoff(attempt)
+                    continue
+                break
+            if resp.status_code in RETRYABLE_STATUS \
+                    and attempt < self.retries:
+                self._backoff(attempt)
                 continue
-            except RequestException as exc:
-                last_exc = exc
-                continue
-        else:
+            break
+        if resp is None:
             raise ToolError(
-                "connection", f"Could not reach {uri} after retries: {last_exc}"
-            )
+                "connection",
+                f"Could not reach {uri} after retries: {last_exc}")
         self.http_status[uri] = resp.status_code
         if resp.status_code == 404:
             return None
@@ -111,6 +142,60 @@ class RedfishClient:
             raise ToolError("malformed", f"Non-object JSON from {uri}")
         self.raw[uri] = body
         return body
+
+    def create_session(self) -> None:
+        """POST a Redfish session and switch to X-Auth-Token auth.
+
+        The only write this client performs, and only in opt-in
+        session-auth mode. Raises ToolError on rejection.
+        """
+        if not self._username:
+            raise ToolError("auth", "session auth needs a username")
+        url = self.base_url + "/redfish/v1/SessionService/Sessions"
+        try:
+            resp = self.session.post(
+                url, json={"UserName": self._username,
+                           "Password": self._password},
+                timeout=self.timeout)
+            self.request_count += 1
+        except SSLError as exc:
+            raise ToolError(
+                "tls", f"TLS error creating session: {exc}") from exc
+        except RequestException as exc:
+            raise ToolError(
+                "connection", f"Could not create session: {exc}") from exc
+        token = resp.headers.get("X-Auth-Token")
+        if resp.status_code not in (200, 201) or not token:
+            raise ToolError(
+                "auth",
+                f"Session creation failed (HTTP {resp.status_code}): "
+                "credentials rejected or sessions unsupported")
+        self._session_uri = resp.headers.get("Location")
+        if not self._session_uri:
+            try:
+                self._session_uri = resp.json().get("@odata.id")
+            except ValueError:
+                self._session_uri = None
+        self.session.auth = None
+        self.session.headers["X-Auth-Token"] = token
+
+    def close(self) -> None:
+        """DELETE the Redfish session created by create_session()."""
+        if not self._session_uri:
+            return
+        uri = self._session_uri
+        if uri.startswith("http"):
+            url = uri
+        else:
+            url = self.base_url + (uri if uri.startswith("/")
+                                   else "/" + uri)
+        try:
+            self.session.delete(url, timeout=self.timeout)
+            self.request_count += 1
+        except RequestException:
+            pass  # best-effort: the session expires on its own
+        self._session_uri = None
+        self.session.headers.pop("X-Auth-Token", None)
 
     @staticmethod
     def _fully_expanded(members: list) -> bool:

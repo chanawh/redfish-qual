@@ -124,6 +124,16 @@ def test_crashing_check_skips_and_exits_3(serve, tmp_path, monkeypatch):
     assert report["tool_errors"]
 
 
+def test_cli_session_auth_run(serve, tmp_path, monkeypatch):
+    monkeypatch.setenv("REDFISH_PASSWORD", "s3cret")
+    result = _run(CliRunner(), serve({"session_auth": True}),
+                  tmp_path / "out", "--session-auth",
+                  "--username", "admin")
+    assert result.exit_code == 1, result.output  # WARN: HTTP transport
+    report = json.loads((tmp_path / "out/report.json").read_text())
+    assert report["verdict"] == "WARN"
+
+
 def test_crashing_check_plus_real_fail_exits_2(serve, tmp_path, monkeypatch):
     from redfishqual.checks import system as system_checks
 

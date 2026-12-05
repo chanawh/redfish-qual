@@ -348,11 +348,67 @@ class _Handler(BaseHTTPRequestHandler):
     root: Path = Path(".")
     require_auth: tuple[str, str] | None = None
     faults: dict = {}
+    sessions: dict = {}
+    counters: dict = {}
+
+    def _json(self, code, body, headers=None):
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        for k, v in (headers or {}).items():
+            self.send_header(k, v)
+        self.end_headers()
+        self.wfile.write(json.dumps(body).encode())
+
+    def do_POST(self):
+        if self.path.rstrip("/") == "/redfish/v1/SessionService/Sessions":
+            length = int(self.headers.get("Content-Length") or 0)
+            try:
+                creds = json.loads(self.rfile.read(length) or b"{}")
+            except ValueError:
+                creds = {}
+            if (creds.get("UserName"), creds.get("Password")) != (
+                    "admin", "s3cret"):
+                self._json(401, {"error": "unauthorized"})
+                return
+            uri = "/redfish/v1/SessionService/Sessions/1"
+            self.sessions[uri] = "test-token-123"
+            self._json(201, {"@odata.id": uri, "Id": "1"},
+                       {"X-Auth-Token": "test-token-123",
+                        "Location": uri})
+            return
+        self._json(404, {"error": "not found"})
+
+    def do_DELETE(self):
+        uri = self.path.rstrip("/")
+        if uri in self.sessions and \
+                self.headers.get("X-Auth-Token") == self.sessions[uri]:
+            del self.sessions[uri]
+            self._json(200, {})
+            return
+        self._json(404, {"error": "not found"})
 
     def log_message(self, *args):  # silence test server
         pass
 
     def do_GET(self):
+        if self.faults.get("session_auth"):
+            if self.headers.get("X-Auth-Token") != "test-token-123":
+                self._json(401, {"error": "unauthorized"})
+                return
+            uri = self.path.rstrip("/")
+            if uri.startswith("/redfish/v1/SessionService/Sessions/"):
+                if uri in self.sessions:
+                    self._json(200, {"@odata.id": uri, "Id": "1"})
+                else:
+                    self._json(404, {"error": "not found"})
+                return
+        if self.faults.get("flaky_503") and \
+                self.path.rstrip("/") == "/redfish/v1/Systems":
+            n = self.counters.get("systems", 0)
+            self.counters["systems"] = n + 1
+            if n < 2:
+                self._json(503, {"error": "service unavailable"})
+                return
         if self.require_auth:
             expected = "Basic " + base64.b64encode(
                 f"{self.require_auth[0]}:{self.require_auth[1]}".encode()
@@ -410,7 +466,8 @@ def serve(tmp_path):
     def _serve(faults=None, auth=None):
         root = build_mockup(tmp_path / f"mockup{len(servers)}", faults)
         handler = type("H", (_Handler,), {"root": root, "require_auth": auth,
-                                          "faults": faults or {}})
+                                          "faults": faults or {},
+                                          "sessions": {}, "counters": {}})
         server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()

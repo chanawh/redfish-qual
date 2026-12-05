@@ -2,8 +2,14 @@
 
 ## Design
 
-- **Read-only by construction.** The client issues GET requests only;
-  there is no code path that sends PATCH, POST, or DELETE to a BMC.
+- **Read-only by construction.** Qualification data is fetched with
+  GET requests only; there is no code path that sends PATCH or PUT
+  to a BMC, and nothing writes configuration. The single exception
+  is the opt-in `--session-auth` mode: one POST to
+  `/redfish/v1/SessionService/Sessions` to create a session and one
+  DELETE of that session on exit. Basic auth (the default) keeps
+  the strict GET-only guarantee. The session token is held in
+  memory only and never written to reports or evidence.
 - **TLS verification on by default.** `--insecure` is an explicit opt-in
   for lab BMCs with self-signed certificates.
 - **Credentials are never persisted.** They come from

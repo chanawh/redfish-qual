@@ -58,6 +58,9 @@ def main():
 @click.option("--timeout", type=float, default=15.0)
 @click.option("--no-expand", is_flag=True,
               help="Never use $expand (some BMCs misbehave with it)")
+@click.option("--session-auth", is_flag=True,
+              help="Use a Redfish session (X-Auth-Token) instead of "
+                   "Basic auth; creates and deletes one session")
 @click.option("--username", envvar="REDFISH_USERNAME",
               help="BMC username (or REDFISH_USERNAME)")
 @click.option("--prompt-password", is_flag=True,
@@ -66,7 +69,7 @@ def main():
               help="Override 'now' (ISO-8601) for SEL/clock windows; testing aid")
 def run(target, profile_path, firmware_baseline, mode, baseline,
         repair_time, out_dir, formats, insecure, timeout, no_expand,
-        username, prompt_password, now_override):
+        session_auth, username, prompt_password, now_override):
     """Run a qualification audit against TARGET."""
     if mode == "post-repair" and not baseline:
         raise click.UsageError("--baseline is required for post-repair mode")
@@ -85,10 +88,18 @@ def run(target, profile_path, firmware_baseline, mode, baseline,
     if repair_time and sel_since is None:
         raise click.UsageError(f"Could not parse --repair-time: {repair_time}")
 
+    if session_auth and not username:
+        raise click.UsageError("--session-auth requires --username")
     client = RedfishClient(target, username=username, password=password,
                            verify_tls=not insecure, timeout=timeout,
-                           use_expand=not no_expand)
-    snap = Collector(client).collect()  # ToolError -> entry() handler
+                           use_expand=not no_expand,
+                           session_auth=session_auth)
+    if session_auth:
+        client.create_session()  # ToolError -> entry() handler
+    try:
+        snap = Collector(client).collect()  # ToolError -> entry() handler
+    finally:
+        client.close()
 
     ctx = {
         "uses_https": client.uses_https,
