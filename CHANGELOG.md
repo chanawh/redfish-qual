@@ -24,6 +24,12 @@
   flags timestamps as unreliable (post-repair mode notes when the
   repair-time comparison is unreliable). A BMC reset to 2015 can no
   longer hide Critical events from SEL-01.
+- Fix 5: $expand implemented (the docstring previously claimed it).
+  When the service root advertises ExpandAll, collections are fetched
+  once with ?$expand=.($levels=1); errors or unexpanded links disable
+  expansion for that host and fall back to per-member GETs. New
+  --no-expand flag; reports print the Redfish request count so the
+  saving is visible.
 
 ## v1.0.0 — 2026-12-04
 

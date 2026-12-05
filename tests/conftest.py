@@ -50,7 +50,10 @@ def build_mockup(root: Path, faults: dict | None = None) -> Path:
         "Managers": {"@odata.id": "/redfish/v1/Managers"},
         "UpdateService": {"@odata.id": "/redfish/v1/UpdateService"},
         "ProtocolFeaturesSupported": {
-            "ExpandQuery": {"ExpandAll": False}},
+            "ExpandQuery": (
+                {"ExpandAll": True, "Levels": True, "MaxLevels": 2}
+                if (f.get("expand_all") or f.get("expand_errors"))
+                else {"ExpandAll": False})},
     })
 
     # ---- System -------------------------------------------------------
@@ -338,6 +341,7 @@ def build_mockup(root: Path, faults: dict | None = None) -> Path:
 class _Handler(BaseHTTPRequestHandler):
     root: Path = Path(".")
     require_auth: tuple[str, str] | None = None
+    faults: dict = {}
 
     def log_message(self, *args):  # silence test server
         pass
@@ -352,13 +356,39 @@ class _Handler(BaseHTTPRequestHandler):
                 self.end_headers()
                 self.wfile.write(b'{"error": "unauthorized"}')
                 return
-        path = urlparse(self.path).path.rstrip("/") or "/redfish/v1"
+        parsed = urlparse(self.path)
+        path = parsed.path.rstrip("/") or "/redfish/v1"
         file = self.root / path.strip("/") / "index.json"
         if not file.exists():
             self.send_response(404)
             self.end_headers()
             self.wfile.write(b'{"error": "not found"}')
             return
+        if "$expand" in parsed.query:
+            if self.faults.get("expand_errors"):
+                self.send_response(400)
+                self.end_headers()
+                self.wfile.write(b'{"error": "expand unsupported"}')
+                return
+            if self.faults.get("expand_all"):
+                coll = json.loads(file.read_text())
+                members = []
+                for m in coll.get("Members", []):
+                    mid = m.get("@odata.id", "")
+                    mfile = self.root / mid.strip("/") / "index.json"
+                    if mfile.exists():
+                        body = json.loads(mfile.read_text())
+                        body.setdefault("@odata.type", "#Mock.v1_0_0.Member")
+                        members.append(body)
+                    else:
+                        members.append(m)
+                coll["Members"] = members
+                body = json.dumps(coll).encode()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(body)
+                return
         body = file.read_bytes()
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
@@ -373,7 +403,8 @@ def serve(tmp_path):
 
     def _serve(faults=None, auth=None):
         root = build_mockup(tmp_path / f"mockup{len(servers)}", faults)
-        handler = type("H", (_Handler,), {"root": root, "require_auth": auth})
+        handler = type("H", (_Handler,), {"root": root, "require_auth": auth,
+                                          "faults": faults or {}})
         server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()

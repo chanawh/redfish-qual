@@ -32,6 +32,7 @@ class RedfishClient:
         verify_tls: bool = True,
         timeout: float = 15.0,
         retries: int = 2,
+        use_expand: bool = True,
     ):
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
@@ -43,6 +44,23 @@ class RedfishClient:
         self.raw: dict[str, dict] = {}  # uri -> parsed JSON body (evidence)
         self.http_status: dict[str, int] = {}
         self.request_count = 0
+        # $expand state: set from the service root by the collector.
+        self.use_expand = use_expand
+        self.expand_supported = False
+        self.expand_levels = False
+        self.expand_max_levels: int | None = None
+        self.expand_failed = False  # stop trying for this host
+        self.expand_queries = 0
+
+    def set_expand_support(self, root: dict) -> None:
+        """Record ProtocolFeaturesSupported.ExpandQuery from the root."""
+        eq = (root.get("ProtocolFeaturesSupported") or {}).get(
+            "ExpandQuery") or {}
+        self.expand_supported = bool(eq.get("ExpandAll"))
+        self.expand_levels = bool(eq.get("Levels"))
+        max_levels = eq.get("MaxLevels")
+        self.expand_max_levels = max_levels if isinstance(
+            max_levels, int) else None
 
     @property
     def uses_https(self) -> bool:
@@ -94,19 +112,43 @@ class RedfishClient:
         self.raw[uri] = body
         return body
 
-    def get_collection_members(self, uri: str) -> list[dict]:
-        """Fetch a collection and each member, following @odata.id links.
+    @staticmethod
+    def _fully_expanded(members: list) -> bool:
+        return bool(members) and all(
+            isinstance(m, dict) and "@odata.type" in m for m in members)
 
-        Tries $expand first when the service root advertised ExpandAll;
-        falls back to per-member GETs. Returns [] when the collection
-        itself is absent (404) so callers can SKIP with a reason.
+    def get_collection_members(self, uri: str) -> list[dict]:
+        """Fetch a collection's members.
+
+        When the service root advertised ExpandAll (and --no-expand
+        was not given), the collection is requested once with
+        ?$expand=.($levels=1) and fully expanded members are used
+        as-is. If that request errors or returns unexpanded links,
+        expansion is disabled for this host and the fallback is a
+        plain collection GET plus per-member GETs. Returns [] when
+        the collection itself is absent (404) so callers can SKIP
+        with a reason.
         """
+        if self.use_expand and self.expand_supported \
+                and not self.expand_failed:
+            self.expand_queries += 1
+            try:
+                coll = self.get(uri + "?$expand=.($levels=1)")
+            except ToolError:
+                coll = None
+                self.expand_failed = True
+            if coll is not None:
+                members = coll.get("Members", [])
+                if self._fully_expanded(members) or not members:
+                    self.raw[uri] = coll
+                    self.raw.pop(uri + "?$expand=.($levels=1)", None)
+                    return members
+                self.expand_failed = True  # links only: stop trying
         coll = self.get(uri)
         if coll is None:
             return []
         members = coll.get("Members", [])
-        expanded = [m for m in members if isinstance(m, dict) and "@odata.type" in m]
-        if expanded and len(expanded) == len(members):
+        if self._fully_expanded(members):
             return members  # server already expanded members inline
         out: list[dict] = []
         for m in members:

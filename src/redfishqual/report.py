@@ -73,6 +73,7 @@ def render_markdown(report: Report) -> str:
         f"- **Result:** {counts['PASS']} pass, {counts['WARN']} warn, "
         f"{counts['FAIL']} fail, {counts['SKIP']} skip — exit code "
         f"{report.exit_code}",
+        f"- **Redfish requests:** {report.request_count}",
         "",
         "| Check | Status | Evidence |",
         "|---|---|---|",

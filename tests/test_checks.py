@@ -279,6 +279,42 @@ def test_bmc_01_manager_critical_fails(serve):
     assert checks["BMC-01"].status is Status.FAIL
 
 
+# ---- $expand (Fix 5) ----------------------------------------------------
+
+def _collect(url, **client_kw):
+    from redfishqual.client import RedfishClient
+    from redfishqual.collector import Collector
+    client = RedfishClient(url, **client_kw)
+    snap = Collector(client).collect()
+    return client, snap
+
+
+def test_expand_used_and_saves_requests(serve):
+    plain_client, _ = _collect(serve())
+    expand_client, snap = _collect(serve({"expand_all": True}))
+    assert expand_client.expand_queries > 0
+    assert expand_client.request_count < plain_client.request_count
+    assert snap["system"]["model"] == "GPU Server 8x"
+    assert len(snap["processors"]) == 2
+
+
+def test_no_expand_query_without_advertisement(serve):
+    client, _ = _collect(serve())
+    assert client.expand_queries == 0
+
+
+def test_expand_error_falls_back_and_completes(serve):
+    client, snap = _collect(serve({"expand_errors": True}))
+    assert client.expand_failed is True
+    assert snap["system"]["model"] == "GPU Server 8x"
+    assert len(snap["processors"]) == 2
+
+
+def test_no_expand_flag_disables(serve):
+    client, _ = _collect(serve({"expand_all": True}), use_expand=False)
+    assert client.expand_queries == 0
+
+
 # ---- real-BMC schema quirks (found against DMTF public-rackmount1) ------
 
 def test_absent_sockets_slots_and_accelerators_ignored(serve):

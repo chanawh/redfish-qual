@@ -33,6 +33,7 @@ class Collector:
         root = self.client.get("/redfish/v1/")
         if root is None:
             raise ToolError("connection", "Service root /redfish/v1/ returned 404")
+        self.client.set_expand_support(root)
         snap: dict = {
             "redfish_version": root.get("RedfishVersion", ""),
             "service_root_uri": "/redfish/v1/",
