@@ -241,6 +241,19 @@ def test_sel_01_ignore_list_suppresses(serve):
     assert checks["SEL-01"].status is Status.PASS
 
 
+def test_sel_future_critical_fails_with_clock_note(serve):
+    checks, _ = qualify(serve({"sel_future_critical": True}))
+    assert checks["SEL-01"].status is Status.FAIL
+    assert "future" in checks["SEL-01"].evidence
+
+
+def test_sel_clock_2015_critical_not_passed(serve):
+    checks, _ = qualify(serve({"clock_2015": True}))
+    assert checks["SEL-01"].status is Status.FAIL
+    assert "unreliable" in checks["SEL-01"].evidence
+    assert checks["BMC-01"].status is Status.WARN  # clock skew warns
+
+
 def test_sel_02_repeated_events_warn(serve):
     checks, _ = qualify(serve({"sel_flood": True}))
     assert checks["SEL-02"].status is Status.WARN

@@ -157,6 +157,16 @@ def build_mockup(root: Path, faults: dict | None = None) -> Path:
             "Id": "4", "Created": "2026-11-20T10:00:00Z",
             "Severity": "Critical", "MessageId": "Memory.1.0.DIMMFailure",
             "Message": "Old DIMM fault, since replaced"})
+    if f.get("sel_future_critical"):
+        entries.append({
+            "Id": "5", "Created": "2027-01-03T00:00:00Z",
+            "Severity": "Critical", "MessageId": "Power.1.0.PSUFailure",
+            "Message": "PSU failure (future-dated)"})
+    if f.get("clock_2015"):
+        entries.append({
+            "Id": "6", "Created": "2015-02-20T00:00:00Z",
+            "Severity": "Critical", "MessageId": "Memory.1.0.DIMMFailure",
+            "Message": "DIMM failure (2015 clock)"})
     if f.get("sel_flood"):
         for i in range(5):
             entries.append({
@@ -306,6 +316,8 @@ def build_mockup(root: Path, faults: dict | None = None) -> Path:
 
     _coll(root, "/redfish/v1/Managers", ["/redfish/v1/Managers/1"])
     mgr_time = "2026-12-04T12:20:00Z" if f.get("clock_skew") else NOW
+    if f.get("clock_2015"):
+        mgr_time = "2015-03-01T00:00:00Z"
     _write(root, "/redfish/v1/Managers/1", {
         "@odata.id": "/redfish/v1/Managers/1",
         "Status": _ok("Critical" if f.get("mgr_critical") else "OK"),

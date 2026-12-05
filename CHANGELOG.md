@@ -17,6 +17,13 @@
   families (NIC1/NIC2), every match is evaluated and named in
   evidence, missing versions WARN instead of crashing, and the
   baseline YAML can override match aliases per component.
+- Fix 4: SEL window classifies entries (in / before / future /
+  unparseable) and reports the counts. Future-dated entries are
+  counted, not dropped; when BMC clock skew exceeds the window
+  length, before-window entries are counted too and the evidence
+  flags timestamps as unreliable (post-repair mode notes when the
+  repair-time comparison is unreliable). A BMC reset to 2015 can no
+  longer hide Critical events from SEL-01.
 
 ## v1.0.0 — 2026-12-04
 
