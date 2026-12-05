@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "redfishqual"
-version = "1.0.0"
+version = "1.1.0"
 description = "Redfish/BMC qualification tool: onboarding and post-repair audits with evidence-backed pass/warn/fail reports"
 requires-python = ">=3.11"
 dependencies = [

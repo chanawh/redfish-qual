@@ -87,5 +87,27 @@
       "note": "first two runs failed with zero jobs: unquoted colon in a step name broke workflow YAML; fixed in 1e043e3"
     },
     "description_topics": "API PATCH/PUT returned 403 (token lacks Administration write); Andrew to set manually with suggested text"
+  },
+  "v1_1_0": {
+    "date": "2026-12-04",
+    "spec": "redfish-qual Remaining Fix Spec (Andrew-supplied PDF), status checked at 15175f3",
+    "tests": "85 passed (52 at v1.0.0; +33 regression tests, each confirmed failing before its fix)",
+    "fixes": [
+      "1 post-repair verdict: new_failures/new_warnings/lost_coverage; FAIL->SKIP still failing",
+      "2 exit-code contract: profile/baseline validation with named keys, top-level TOOL ERROR handler (exit 3), crash-isolated checks (SKIP + tool_errors; FAIL still wins exit 2)",
+      "3 FW-01: tokenized whole-token matching, all matches evaluated, baseline match overrides, missing version WARNs",
+      "4 SEL window: in/before/future/unparseable classification; future counted; skew>window counts before-window entries with unreliable-timestamps note",
+      "5 $expand implemented with per-host fallback + --no-expand; request count printed in reports",
+      "6 INV-01/INV-03 Warning health WARNs; drive media-life minimum (min_life_percent)",
+      "7 pre-release ordering: rc/alpha/beta/pre/bare-letter sort below release",
+      "8 retry backoff+jitter on timeouts/502/503/504; opt-in --session-auth (POST+DELETE session only)"
+    ],
+    "demo_exit_codes": {
+      "dmtf-rackmount": 2,
+      "healthy": 1,
+      "failing": 2,
+      "post-repair": 1
+    },
+    "demo_notes": "dmtf-rackmount moved WARN(exit 1) -> FAIL(exit 2) under Fix 4: its 2015 BMC clock makes SEL timestamps unreliable, so 3 Critical entries from 2012 are counted instead of silently dropped. Scorecard now shows SEL-01 x2 repeat failures. Post-repair: 4 fixed, 0 regressions, 0 new failures, 0 lost coverage."
   }
 }

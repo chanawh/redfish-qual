@@ -2,8 +2,8 @@
   "target": "http://127.0.0.1:8322",
   "profile_name": "gpu-server-8x",
   "mode": "onboarding",
-  "tool_version": "1.0.0",
-  "generated_at": "2026-12-04T23:30:03Z",
+  "tool_version": "1.1.0",
+  "generated_at": "2026-12-05T00:13:42Z",
   "verdict": "FAIL",
   "exit_code": 2,
   "counts": {
@@ -81,8 +81,8 @@
       "check_id": "FW-01",
       "name": "Firmware vs baseline",
       "status": "FAIL",
-      "evidence": "bios 2.9.0 < minimum 2.10.0; bmc 7.10.00 >= 7.00.00; nic 22.31.1014 >= 22.31.1014",
-      "remediation": "Update the flagged component to the baseline (or newer) before onboarding; re-run to verify.",
+      "evidence": "bios bios 2.9.0 < minimum 2.10.0; bmc bmc 7.10.00 >= 7.00.00; nic nic1 22.31.1014 >= 22.31.1014",
+      "remediation": "Update every flagged component to the baseline (or newer) before onboarding; re-run to verify.",
       "uri": "/redfish/v1/UpdateService/FirmwareInventory/bios"
     },
     {
@@ -121,7 +121,7 @@
       "check_id": "SEL-01",
       "name": "Event log severity",
       "status": "FAIL",
-      "evidence": "1 Critical entr(ies) last 7 days; first: Memory.1.0.DIMMFailure 'DIMM7 uncorrectable ECC error' at 2026-12-03T10:00:00Z",
+      "evidence": "1 Critical entr(ies) last 7 days; first: Memory.1.0.DIMMFailure 'DIMM7 uncorrectable ECC error' at 2026-12-03T10:00:00Z (window: 3 in, 0 before, 0 future, 0 unparseable)",
       "remediation": "Root-cause the Critical event before onboarding; attach this report to the vendor ticket with the SEL extract.",
       "uri": "/redfish/v1/Systems/1/LogServices/Log1/Entries/3"
     },
@@ -129,7 +129,7 @@
       "check_id": "SEL-02",
       "name": "Repeated events",
       "status": "PASS",
-      "evidence": "No MessageId repeats more than 3x last 7 days",
+      "evidence": "No MessageId repeats more than 3x last 7 days (window: 3 in, 0 before, 0 future, 0 unparseable)",
       "remediation": "",
       "uri": ""
     },
@@ -410,6 +410,7 @@
       {
         "id": "Drive0",
         "capacity_bytes": 960000000000,
+        "life_percent": null,
         "health": "OK",
         "state": "Enabled",
         "uri": "/redfish/v1/Systems/1/Storage/1/Drives/0"
@@ -417,6 +418,7 @@
       {
         "id": "Drive1",
         "capacity_bytes": 960000000000,
+        "life_percent": null,
         "health": "OK",
         "state": "Enabled",
         "uri": "/redfish/v1/Systems/1/Storage/1/Drives/1"
@@ -424,6 +426,7 @@
       {
         "id": "Drive2",
         "capacity_bytes": 960000000000,
+        "life_percent": null,
         "health": "OK",
         "state": "Enabled",
         "uri": "/redfish/v1/Systems/1/Storage/1/Drives/2"
@@ -431,6 +434,7 @@
       {
         "id": "Drive3",
         "capacity_bytes": 960000000000,
+        "life_percent": null,
         "health": "OK",
         "state": "Enabled",
         "uri": "/redfish/v1/Systems/1/Storage/1/Drives/3"
@@ -635,5 +639,7 @@
       }
     ]
   },
-  "comparison": null
+  "comparison": null,
+  "tool_errors": [],
+  "request_count": 68
 }

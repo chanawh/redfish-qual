@@ -2,14 +2,14 @@
   "target": "http://127.0.0.1:8322",
   "profile_name": "dmtf-public-rackmount1",
   "mode": "onboarding",
-  "tool_version": "1.0.0",
-  "generated_at": "2026-12-04T23:30:01Z",
-  "verdict": "WARN",
-  "exit_code": 1,
+  "tool_version": "1.1.0",
+  "generated_at": "2026-12-05T00:13:40Z",
+  "verdict": "FAIL",
+  "exit_code": 2,
   "counts": {
-    "PASS": 11,
+    "PASS": 10,
     "WARN": 3,
-    "FAIL": 0,
+    "FAIL": 1,
     "SKIP": 2
   },
   "checks": [
@@ -81,7 +81,7 @@
       "check_id": "FW-01",
       "name": "Firmware vs baseline",
       "status": "PASS",
-      "evidence": "bios P79 v1.45 >= P79 v1.40; bmc 1.45.455b66-rev4 >= 1.40",
+      "evidence": "bios BIOS P79 v1.45 >= P79 v1.40; bmc BMC 1.45.455b66-rev4 >= 1.40",
       "remediation": "",
       "uri": "/redfish/v1/UpdateService/FirmwareInventory/BMC"
     },
@@ -120,16 +120,16 @@
     {
       "check_id": "SEL-01",
       "name": "Event log severity",
-      "status": "PASS",
-      "evidence": "No Critical entries last 7 days (0 entries in window)",
-      "remediation": "",
-      "uri": ""
+      "status": "FAIL",
+      "evidence": "3 Critical entr(ies) last 7 days; first: 0x592A28 'Temperature threshold exceeded' at 2012-03-07T14:44:00Z (window: 0 in, 3 before, 0 future, 0 unparseable; BMC clock is off by 370187127s; timestamps may be unreliable, entries before the window counted)",
+      "remediation": "Root-cause the Critical event before onboarding; attach this report to the vendor ticket with the SEL extract.",
+      "uri": "/redfish/v1/Systems/437XR1138R2/LogServices/Log1/Entries/1"
     },
     {
       "check_id": "SEL-02",
       "name": "Repeated events",
       "status": "PASS",
-      "evidence": "No MessageId repeats more than 3x last 7 days",
+      "evidence": "No MessageId repeats more than 3x last 7 days (window: 0 in, 3 before, 0 future, 0 unparseable; BMC clock is off by 370187127s; timestamps may be unreliable, entries before the window counted)",
       "remediation": "",
       "uri": ""
     },
@@ -385,5 +385,7 @@
       }
     ]
   },
-  "comparison": null
+  "comparison": null,
+  "tool_errors": [],
+  "request_count": 18
 }

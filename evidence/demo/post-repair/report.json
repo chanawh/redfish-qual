@@ -2,8 +2,8 @@
   "target": "http://127.0.0.1:8322",
   "profile_name": "gpu-server-8x",
   "mode": "post-repair",
-  "tool_version": "1.0.0",
-  "generated_at": "2026-12-04T23:30:04Z",
+  "tool_version": "1.1.0",
+  "generated_at": "2026-12-05T00:13:44Z",
   "verdict": "WARN",
   "exit_code": 1,
   "counts": {
@@ -81,7 +81,7 @@
       "check_id": "FW-01",
       "name": "Firmware vs baseline",
       "status": "PASS",
-      "evidence": "bios 2.12.0 >= 2.10.0; bmc 7.10.00 >= 7.00.00; nic 22.31.1014 >= 22.31.1014",
+      "evidence": "bios bios 2.12.0 >= 2.10.0; bmc bmc 7.10.00 >= 7.00.00; nic nic1 22.31.1014 >= 22.31.1014",
       "remediation": "",
       "uri": "/redfish/v1/UpdateService/FirmwareInventory/bios"
     },
@@ -121,7 +121,7 @@
       "check_id": "SEL-01",
       "name": "Event log severity",
       "status": "PASS",
-      "evidence": "No Critical entries since repair time 2026-12-04T00:00:00Z (0 entries in window)",
+      "evidence": "No Critical entries since repair time 2026-12-04T00:00:00Z (0 entries counted; window: 0 in, 3 before, 0 future, 0 unparseable)",
       "remediation": "",
       "uri": ""
     },
@@ -129,7 +129,7 @@
       "check_id": "SEL-02",
       "name": "Repeated events",
       "status": "PASS",
-      "evidence": "No MessageId repeats more than 3x since repair time 2026-12-04T00:00:00Z",
+      "evidence": "No MessageId repeats more than 3x since repair time 2026-12-04T00:00:00Z (window: 0 in, 3 before, 0 future, 0 unparseable)",
       "remediation": "",
       "uri": ""
     },
@@ -410,6 +410,7 @@
       {
         "id": "Drive0",
         "capacity_bytes": 960000000000,
+        "life_percent": null,
         "health": "OK",
         "state": "Enabled",
         "uri": "/redfish/v1/Systems/1/Storage/1/Drives/0"
@@ -417,6 +418,7 @@
       {
         "id": "Drive1",
         "capacity_bytes": 960000000000,
+        "life_percent": null,
         "health": "OK",
         "state": "Enabled",
         "uri": "/redfish/v1/Systems/1/Storage/1/Drives/1"
@@ -424,6 +426,7 @@
       {
         "id": "Drive2",
         "capacity_bytes": 960000000000,
+        "life_percent": null,
         "health": "OK",
         "state": "Enabled",
         "uri": "/redfish/v1/Systems/1/Storage/1/Drives/2"
@@ -431,6 +434,7 @@
       {
         "id": "Drive3",
         "capacity_bytes": 960000000000,
+        "life_percent": null,
         "health": "OK",
         "state": "Enabled",
         "uri": "/redfish/v1/Systems/1/Storage/1/Drives/3"
@@ -650,7 +654,7 @@
         "name": "Firmware vs baseline",
         "before": "FAIL",
         "after": "PASS",
-        "evidence": "bios 2.12.0 >= 2.10.0; bmc 7.10.00 >= 7.00.00; nic 22.31.1014 >= 22.31.1014"
+        "evidence": "bios bios 2.12.0 >= 2.10.0; bmc bmc 7.10.00 >= 7.00.00; nic nic1 22.31.1014 >= 22.31.1014"
       },
       {
         "check_id": "PWR-01",
@@ -664,7 +668,7 @@
         "name": "Event log severity",
         "before": "FAIL",
         "after": "PASS",
-        "evidence": "No Critical entries since repair time 2026-12-04T00:00:00Z (0 entries in window)"
+        "evidence": "No Critical entries since repair time 2026-12-04T00:00:00Z (0 entries counted; window: 0 in, 3 before, 0 future, 0 unparseable)"
       }
     ],
     "regressions": [],
@@ -679,10 +683,15 @@
         "evidence": "Authenticated session established; plain HTTP (credentials and data unencrypted); no credentials supplied; service answered anonymously"
       }
     ],
+    "new_failures": [],
+    "new_warnings": [],
+    "lost_coverage": [],
     "inventory_diffs": [
       "firmware bios: 2.9.0 -> 2.12.0"
     ],
-    "baseline_generated_at": "2026-12-04T23:30:03Z",
+    "baseline_generated_at": "2026-12-05T00:13:42Z",
     "baseline_verdict": "FAIL"
-  }
+  },
+  "tool_errors": [],
+  "request_count": 68
 }

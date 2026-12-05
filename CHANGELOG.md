@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.1.0 — 2026-12-04
 
 - Fix 1: post-repair verdict no longer masks current FAILs. Checks that
   were SKIP or absent in the baseline and now FAIL/WARN are reported as

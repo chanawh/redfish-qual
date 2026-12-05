@@ -112,10 +112,17 @@ Processors collection are excluded from populated counts and noted in
 the evidence — real BMCs list them, and counting them produces false
 failures. Per-fault reasoning: [docs/troubleshooting-notes.md](docs/troubleshooting-notes.md).
 
+Collection follows links from the service root. When the root
+advertises `ExpandAll`, collections are fetched once with
+`?$expand=.($levels=1)` and fully expanded members are used as-is; an
+error or link-only response disables expansion for that host and falls
+back to per-member GETs (`--no-expand` skips it entirely). Reports
+print the Redfish request count so the saving is visible.
+
 ## Testing and demo
 
 ```bash
-.venv/bin/python -m pytest -q        # 52 tests: a test per check ID,
+.venv/bin/python -m pytest -q        # 85 tests: a test per check ID,
                                      # fault-injection fixtures, units, CLI
 .venv/bin/python scripts/run_demo.py # demo vs the DMTF mockup server
 ```
@@ -146,10 +153,30 @@ post-repair verify loop — including quirks found only in DMTF's real
 mockup data (SpeedPercent as an object, PowerSupplyRedundancy naming,
 a 2015 BMC clock caught by BMC-01).
 
+## Known limitations
+
+- **BMC clock dependence.** SEL windows and the post-repair
+  repair-time split trust BMC timestamps. The tool distrusts them
+  when measured clock skew exceeds the window (future-dated entries
+  are counted, and before-window entries count too with an explicit
+  "timestamps may be unreliable" note), but a BMC clock that is wrong
+  by less than the window can still misplace events. Fix the BMC
+  clock (NTP) and re-run for a clean read.
+- **Mockup-only validation.** Every result here is from the DMTF
+  Mockup Server and injected-fault fixtures; no real BMC hardware
+  was used. Vendor schema quirks beyond the two generations handled
+  (legacy Thermal/Power, ThermalSubsystem/PowerSubsystem+Sensors)
+  are untested, as are real session-auth endpoints and $expand
+  behavior on production firmware.
+- **One host per run.** Fleet fan-out is out of scope; the scorecard
+  aggregates report files after the fact.
+
 ## Security
 
-Read-only by construction (GET only), TLS verification on by default,
-credentials never persisted. Details: [SECURITY.md](SECURITY.md).
+Read-only by construction (GET-only by default; opt-in
+`--session-auth` adds one session POST/DELETE), TLS verification on
+by default, credentials never persisted. Details:
+[SECURITY.md](SECURITY.md).
 
 ## Repo layout
 
