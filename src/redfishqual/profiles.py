@@ -104,21 +104,38 @@ def load_profile(path: str | Path) -> dict:
 
 
 def load_firmware_baseline(path: str | Path | None) -> dict:
-    """Return {component: min_version} e.g. {'bios': '2.10.0'}."""
+    """Return {component: {"min_version": str, "match": list | None}}.
+
+    The baseline YAML may override the built-in match aliases per
+    component:
+
+        nic:
+          min_version: "22.31.1014"
+          match: ["connectx", "ethernet", "nic"]
+    """
     if not path:
         return {}
     data = yaml.safe_load(Path(path).read_text()) or {}
     if not isinstance(data, dict):
         raise ValueError(f"Firmware baseline {path} is not a YAML mapping")
-    out: dict[str, str] = {}
+    out: dict[str, dict] = {}
     for comp, spec in data.items():
+        name = str(comp).lower()
         if isinstance(spec, dict):
             if "min_version" not in spec:
                 raise ValueError(
                     f"firmware baseline entry '{comp}' has no min_version")
-            out[str(comp).lower()] = str(spec["min_version"])
+            match = spec.get("match")
+            if match is not None and (
+                    not isinstance(match, list)
+                    or not all(isinstance(m, str) for m in match)):
+                raise ValueError(
+                    f"firmware baseline entry '{comp}': match must be "
+                    "a list of strings")
+            out[name] = {"min_version": str(spec["min_version"]),
+                         "match": match}
         elif isinstance(spec, (str, int, float)):
-            out[str(comp).lower()] = str(spec)
+            out[name] = {"min_version": str(spec), "match": None}
         else:
             raise ValueError(
                 f"firmware baseline entry '{comp}' must be a mapping "

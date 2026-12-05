@@ -286,6 +286,17 @@ def build_mockup(root: Path, faults: dict | None = None) -> Path:
         ("bmc", "BMC Firmware", "6.90.00" if f.get("old_bmc") else "7.10.00"),
         ("nic1", "NIC Firmware", "22.31.1014"),
     ]
+    if f.get("fw_two_nics"):
+        fw.append(("nic2", "NIC Firmware 2", "22.30.0000"))
+    if f.get("fw_electronics"):
+        fw.append(("electronics", "Electronics", "1.0"))
+    if f.get("fw_slot_nics"):
+        fw = [e for e in fw if e[0] != "nic1"] + [
+            ("NIC.Slot.1-1", "NIC Slot 1 Firmware", "22.31.1014"),
+            ("NIC.Slot.2-1", "NIC Slot 2 Firmware", "22.30.0000"),
+        ]
+    if f.get("fw_no_version"):
+        fw = [(i, n, "" if i == "nic1" else v) for i, n, v in fw]
     fw_uris = [f"/redfish/v1/UpdateService/FirmwareInventory/{fid}"
                for fid, _, _ in fw]
     _coll(root, "/redfish/v1/UpdateService/FirmwareInventory", fw_uris)

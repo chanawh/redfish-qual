@@ -34,8 +34,38 @@ def test_profile_defaults_merge():
 
 def test_firmware_baseline_load():
     baseline = load_firmware_baseline(REPO / "profiles/firmware-baseline.yaml")
-    assert baseline == {"bios": "2.10.0", "bmc": "7.00.00",
-                        "nic": "22.31.1014"}
+    assert baseline == {
+        "bios": {"min_version": "2.10.0", "match": None},
+        "bmc": {"min_version": "7.00.00", "match": None},
+        "nic": {"min_version": "22.31.1014", "match": None},
+    }
+
+
+def test_firmware_baseline_custom_match_honored(tmp_path):
+    from redfishqual.checks.firmware import fw_01
+    from redfishqual.models import Status
+
+    baseline = {"nic": {"min_version": "22.31.1014",
+                        "match": ["connectx"]}}
+    snap = {"firmware": [
+        {"id": "cx6", "name": "ConnectX-6 Firmware",
+         "version": "22.31.1014", "uri": "/fw/cx6"},
+        {"id": "nic1", "name": "NIC Firmware",
+         "version": "1.0", "uri": "/fw/nic1"},
+    ]}
+    result = fw_01(snap, baseline)
+    assert result.status is Status.PASS
+    assert "cx6" in result.evidence
+
+
+def test_firmware_tokenize():
+    from redfishqual.checks.firmware import tokenize
+
+    assert "nic" in tokenize("NIC.Slot.1-1")
+    assert "nic" in tokenize("NIC1")
+    assert "nic" not in tokenize("Electronics")
+    assert "bios" in tokenize("SystemBIOS")
+    assert "connectx" in tokenize("ConnectX-6")
 
 
 def _entry(created, mid="X.1.0.Test", severity="OK"):

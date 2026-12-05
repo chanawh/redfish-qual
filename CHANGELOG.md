@@ -12,6 +12,11 @@
   baseline reports are validated before use; each check is
   crash-isolated (SKIP + tool-error record, exit 3 unless a real FAIL
   wins with exit 2).
+- Fix 3: FW-01 matching is token-based (no more substring false hits
+  like nic→Electronics), numeric suffixes fold into component
+  families (NIC1/NIC2), every match is evaluated and named in
+  evidence, missing versions WARN instead of crashing, and the
+  baseline YAML can override match aliases per component.
 
 ## v1.0.0 — 2026-12-04
 

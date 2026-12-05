@@ -138,6 +138,30 @@ def test_fw_01_old_bmc_fails(serve):
     assert checks["FW-01"].status is Status.FAIL
 
 
+def test_fw_01_second_nic_below_minimum_fails(serve):
+    checks, _ = qualify(serve({"fw_two_nics": True}))
+    assert checks["FW-01"].status is Status.FAIL
+    assert "nic2" in checks["FW-01"].evidence
+    assert "22.30.0000" in checks["FW-01"].evidence
+
+
+def test_fw_01_electronics_does_not_match_nic(serve):
+    checks, _ = qualify(serve({"fw_electronics": True}))
+    assert checks["FW-01"].status is Status.PASS
+
+
+def test_fw_01_slot_nics_both_evaluated(serve):
+    checks, _ = qualify(serve({"fw_slot_nics": True}))
+    assert checks["FW-01"].status is Status.FAIL
+    assert "NIC.Slot.2-1" in checks["FW-01"].evidence
+
+
+def test_fw_01_missing_version_warns_not_crashes(serve):
+    checks, _ = qualify(serve({"fw_no_version": True}))
+    assert checks["FW-01"].status is Status.WARN
+    assert "nic1" in checks["FW-01"].evidence
+
+
 # ---- thermal / power ---------------------------------------------------
 
 def test_thm_01_temperature_over_critical_fails(serve):
