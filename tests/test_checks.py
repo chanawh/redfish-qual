@@ -109,6 +109,27 @@ def test_inv_02_dimm_missing_fails_count_and_capacity(serve):
     assert "31" in checks["INV-02"].evidence
 
 
+def test_inv_01_cpu_warning_warns(serve):
+    checks, _ = qualify(serve({"cpu_warning": True}))
+    assert checks["INV-01"].status is Status.WARN
+    assert "CPU1" in checks["INV-01"].evidence
+
+
+def test_inv_03_drive_warning_warns(serve):
+    checks, _ = qualify(serve({"drive_warning": True}))
+    assert checks["INV-03"].status is Status.WARN
+    assert "Drive0" in checks["INV-03"].evidence
+
+
+def test_inv_03_low_life_warns_when_profile_sets_minimum(serve):
+    import copy
+    profile = copy.deepcopy(PROFILE)
+    profile["expected"]["storage"]["min_life_percent"] = 10
+    checks, _ = qualify(serve({"drive_low_life": True}), profile=profile)
+    assert checks["INV-03"].status is Status.WARN
+    assert "5%" in checks["INV-03"].evidence
+
+
 def test_inv_03_drive_failed_fails(serve):
     checks, _ = qualify(serve({"drive_failed": True}))
     assert checks["INV-03"].status is Status.FAIL

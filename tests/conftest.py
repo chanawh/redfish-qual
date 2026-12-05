@@ -89,12 +89,13 @@ def build_mockup(root: Path, faults: dict | None = None) -> Path:
         ]
     _coll(root, "/redfish/v1/Systems/1/Processors",
           cpu_uris + [u for u, _ in extra_procs])
-    for uri in cpu_uris:
+    for i, uri in enumerate(cpu_uris):
+        cpu_health = "Warning" if (f.get("cpu_warning") and i == 0) else "OK"
         _write(root, uri, {
             "@odata.id": uri, "Id": uri.rsplit("/", 1)[-1],
             "ProcessorType": "CPU",
             "Model": f.get("cpu_model", "Intel Xeon Platinum 8480+"),
-            "Status": _ok(),
+            "Status": _ok(cpu_health),
         })
     for uri, extra in extra_procs:
         _write(root, uri, {"@odata.id": uri,
@@ -128,10 +129,15 @@ def build_mockup(root: Path, faults: dict | None = None) -> Path:
     })
     for i, uri in enumerate(drive_uris):
         health = "Critical" if (f.get("drive_failed") and i == 1) else "OK"
-        _write(root, uri, {
+        if f.get("drive_warning") and i == 0:
+            health = "Warning"
+        drive = {
             "@odata.id": uri, "Id": f"Drive{i}",
             "CapacityBytes": 960_000_000_000, "Status": _ok(health),
-        })
+        }
+        if f.get("drive_low_life") and i == 0:
+            drive["PredictedMediaLifeLeftPercent"] = 5
+        _write(root, uri, drive)
 
     nic_uris = ["/redfish/v1/Systems/1/EthernetInterfaces/NIC1",
                 "/redfish/v1/Systems/1/EthernetInterfaces/NIC2"]

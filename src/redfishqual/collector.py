@@ -143,6 +143,7 @@ class Collector:
         return {
             "id": d.get("Id", ""),
             "capacity_bytes": d.get("CapacityBytes", 0),
+            "life_percent": d.get("PredictedMediaLifeLeftPercent"),
             "health": health, "state": state,
             "uri": d.get("@odata.id", ""),
         }

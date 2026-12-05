@@ -34,6 +34,8 @@ def inv_01(snap: dict, profile: dict):
     if bad:
         problems.append(f"{len(bad)} CPU(s) Critical: "
                         + ", ".join(p['id'] for p in bad))
+    warnings = [f"{p['id']} Warning" for p in cpus
+                if p["health"] == "Warning"]
     evidence = f"{len(cpus)} populated CPU(s): " \
                f"{'; '.join(models) or 'model not reported'}"
     if absent:
@@ -46,6 +48,13 @@ def inv_01(snap: dict, profile: dict):
                       evidence + " | " + "; ".join(problems),
                       "Wrong CPU population vs order: hold onboarding and "
                       "raise a vendor ticket with this report.",
+                      uri=procs[0]["uri"])
+    if warnings:
+        return result("INV-01", "CPU inventory", Status.WARN,
+                      evidence + " | " + "; ".join(warnings),
+                      "Check thermal readings and MCE/machine-check "
+                      "events in the SEL for the flagged CPU; schedule "
+                      "replacement if errors repeat.",
                       uri=procs[0]["uri"])
     return result("INV-01", "CPU inventory", Status.PASS, evidence,
                   uri=procs[0]["uri"])
@@ -107,16 +116,30 @@ def inv_03(snap: dict, profile: dict):
     if exp.get("min_total_gib") and total_gib < exp["min_total_gib"]:
         problems.append(f"total {total_gib:.0f} GiB < minimum "
                         f"{exp['min_total_gib']} GiB")
+    warnings = []
+    min_life = exp.get("min_life_percent") or 0
     for d in present:
         if d["health"] == "Critical" or d["state"] not in ("Enabled", ""):
             problems.append(f"{d['id']} health={d['health'] or '?'}, "
                             f"state={d['state'] or '?'}")
+        elif d["health"] == "Warning":
+            warnings.append(f"{d['id']} Warning")
+        life = d.get("life_percent")
+        if min_life and isinstance(life, (int, float)) and life < min_life:
+            warnings.append(
+                f"{d['id']} media life {life:g}% < minimum {min_life:g}%")
     evidence = f"{len(present)} populated drives, {total_gib:.0f} GiB total"
     if problems:
         return result("INV-03", "Storage inventory", Status.FAIL,
                       evidence + " | " + "; ".join(problems),
                       "Replace the failed drive and verify rebuild before "
                       "onboarding.", uri=drives[0]["uri"])
+    if warnings:
+        return result("INV-03", "Storage inventory", Status.WARN,
+                      evidence + " | " + "; ".join(warnings),
+                      "Check predicted-failure and media-life attributes "
+                      "on the flagged drive; schedule replacement before "
+                      "it becomes a failure.", uri=drives[0]["uri"])
     return result("INV-03", "Storage inventory", Status.PASS, evidence,
                   uri=drives[0]["uri"])
 

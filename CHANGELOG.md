@@ -30,6 +30,11 @@
   expansion for that host and fall back to per-member GETs. New
   --no-expand flag; reports print the Redfish request count so the
   saving is visible.
+- Fix 6: INV-01 and INV-03 now surface Warning health (predictive
+  failure) as WARN with remediation hints, matching INV-02. Drives
+  below a profile-defined minimum media life
+  (expected.storage.min_life_percent, off by default) also WARN where
+  the BMC exposes PredictedMediaLifeLeftPercent.
 
 ## v1.0.0 — 2026-12-04
 
